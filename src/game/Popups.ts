@@ -1,9 +1,9 @@
-// ------ Nastavitve ------ //
-const FIRST_DELAY = 15;     // prvo okno po 15 s
-const MIN_DELAY = 20;       // nato vsakih 20–40 s
+
+const FIRST_DELAY = 15;     //prvo okno po 15s
+const MIN_DELAY = 20;       //nato vsakih 20–40s
 const MAX_DELAY = 40;
 
-// ------ Stanje ------ //
+// Stanje
 const popupElement = document.getElementById('popup');
 let open = false;
 let nextIn = FIRST_DELAY;   // čez koliko sekund pride naslednje okno
@@ -30,7 +30,7 @@ export function resetPopups() {
     nextIn = FIRST_DELAY;
 }
 
-// ------ Odpiranje in zapiranje ------ //
+// Odpiranje in zapiranje
 
 function showRandomPopup() {
     const kinds = [showCookies, showTerms, showCaptcha];
@@ -39,7 +39,7 @@ function showRandomPopup() {
 
     open = true;
     if (popupElement) popupElement.style.display = 'flex';
-    document.exitPointerLock();          // sprosti miško, da lahko klikaš
+    document.exitPointerLock();          // miska
 }
 
 function closePopup(relock = true) {
@@ -60,7 +60,7 @@ function el(id: string) {
     return document.getElementById(id) as HTMLElement;
 }
 
-// ------ 1. Piškotki ------ //
+//1. Piškotki
 function showCookies() {
     setContent(`
         <h2>Piškotki</h2>
@@ -76,7 +76,7 @@ function showCookies() {
     };
 }
 
-// ------ 2. Pogoji uporabe ------ //
+// 2. Pogoji uporab
 function showTerms() {
     const legalText = 'Uporabnik se strinja, da lahko ponudnik zbira, hrani, obdeluje in deli vse osebne podatke za nedoločen čas. '.repeat(25);
     setContent(`
@@ -91,7 +91,7 @@ function showTerms() {
     accept.onclick = () => closePopup();
 }
 
-// ------ 3. Captcha ------ //
+//3. Captcha 
 function showCaptcha() {
     const code = randomCode(5);
     setContent(`
@@ -120,7 +120,7 @@ function showCaptcha() {
     input.oninput = () => { msg.textContent = ''; };   // napaka izgine, ko začneš tipkati
 }
 
-// Naključna koda brez podobnih znakov (0/O, 1/I)
+// Naključna koda 
 function randomCode(length: number): string {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     let s = '';

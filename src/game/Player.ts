@@ -16,7 +16,7 @@ const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
 const MAX_SLOPE_DEG = 35; // najbolj strmo kar lahko prehodi 
-const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);
+const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// toSteep
 const PROBE = 0.5 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
@@ -106,10 +106,10 @@ export function updatePlayer(dt: number) {
     const groundY = getGroundHeight(loc2[0], loc2[2]);
 
     if (onGround) {
-        // hoja: noge vedno na površini dun
+        //hoja noge vedno na površini dun
         playerTransform.location = vec3.fromValues(loc2[0], groundY, loc2[2]);
     } else {
-        // v zraku: gravitacija in pristanek, ko doseže tla
+        // v zraku gravitacija in pristanek, ko doseže tla
         velocityY -= GRAVITY * dt;
         let y = loc[1] + velocityY * dt;
         if (y <= groundY) {
@@ -122,7 +122,7 @@ export function updatePlayer(dt: number) {
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw - Math.PI/2);
 }
 
-// Kamera rabi te podatke, da ve, kam naj gleda
+//Kamera rabi te podatke,da ve kam naj gleda
 export function getPlayerPosition() {
     return playerTransform.location;
 }
@@ -131,7 +131,7 @@ export function getPlayerYaw() {
     return yaw;
 }
 
-// AABB igralca: škatla okoli njegove kapsule
+// AABB igralca škatla okoli njegove kapsule
 export function getPlayerAABB(): AABB {
     const p = playerTransform.location;
     return {
@@ -140,7 +140,7 @@ export function getPlayerAABB(): AABB {
     };
 }
 
-// Za novo igro: dino nazaj na začetek
+// Z novo igro - dino nazaj na začetek
 export function resetPlayer() {
     yaw = 0;
     velocityY = 0;

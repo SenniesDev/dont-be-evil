@@ -11,14 +11,14 @@ import type { AABB } from "./Collisions.ts";
 
 
 
-const TOKEN_SCALE = 0.3;
-const FLOATING = 1.0;
-const NUM_TOKENS = 1;
-const MAP_MARGIN = 15;          // tokens not too close to the map edge
-const MIN_DIST_PALYER = 9;
+const TOKEN_SCALE = 0.3; // velikost tokena 
+const FLOATING = 1.0; // koliko je nad peskom
+const NUM_TOKENS = 1; // koliko tokenov
+const MAP_MARGIN = 15;   // odmik od roba       
+const MIN_DIST_PALYER = 9; // minimalna oddaljenost od spawnaa
 
-const tokens: Entity[] = [];
-const allTokens: Entity[] = [];
+const tokens: Entity[] = []; // ze pobrano zetoni 
+const allTokens: Entity[] = []; // vsi zetoni za ponovno igro 
 
 
 const TOKEN_HALF = TOKEN_SCALE;// kako blizu more igralec priti da collecta token 
@@ -27,11 +27,11 @@ const TOKEN_HALF = TOKEN_SCALE;// kako blizu more igralec priti da collecta toke
 let tokenScene : Scene;    // Scene za odstranjevanje tokenov
 let collected = 0; // koliko tokenov ima player
 let total = 0; // koliko tokenov je bilo na startu 
-const counterElement = document.getElementById('tokens');
+const counterElement = document.getElementById('tokens'); // html counter
 
+// postavitev zetonoc na zacetku 
 export async function loadTokens(scene: Scene) {
     tokenScene = scene;
-
     const positions = randomPosition();
 
     for(const pos of positions){
@@ -47,11 +47,10 @@ export async function loadTokens(scene: Scene) {
     }
 
     total = tokens.length; // koliko je vseh tokenov
-    updateCounter();
+    updateCounter(); // dpda v counter
 }
 
-// POišče pozicije mest ker so tokeni
-
+// Poisce nakljucne pozicije za elemente 
 function randomPosition(): vec3[] {
     const result: vec3[] = [];
 
@@ -62,12 +61,12 @@ function randomPosition(): vec3[] {
 
         const y = getGroundHeight(x, z) + FLOATING;
         result.push(vec3.fromValues(x, y, z));
-
     }
-
     return result;
 }
 
+
+// vsako slicico gleda ce je treba posodobit tokene 
 export function updateTokens() { 
     const player =  getPlayerAABB();
 
@@ -94,18 +93,20 @@ export function updateTokens() {
   
 }
 
+//obnavlja stevec zetonov
 function updateCounter() {
     if(counterElement) counterElement.textContent = `Žetoni: ${collected} / ${total}`;
 }
 
+// koliko pobranih
 export function getCollected() {
     return collected;
 }
 
-// Za novo igro: vsi žetoni nazaj v sceno, števec na 0
+// nova igra in ponastavi zetone
 export function resetTokens() {
     for (const t of allTokens) {
-        if (tokens.indexOf(t) === -1) tokenScene.addEntity(t);   // not among the active ones → add it back   // pobrane vrnemo v sceno
+        if (tokens.indexOf(t) === -1) tokenScene.addEntity(t); // pobrane vrnemo v sceno
     }
     tokens.length = 0;              // izprazni seznam aktivnih
     tokens.push(...allTokens);   // in vanj daj vse
@@ -113,10 +114,12 @@ export function resetTokens() {
     updateCounter();
 }
 
+// ali so vsi pobrani 
 export function allTokensCollected() {
     return total > 0 && collected === total;
 }
 
+// koliko vseh
 export function getTotal() {
     return total;
 }

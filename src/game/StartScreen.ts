@@ -1,11 +1,11 @@
 let started = false;
 
-// Called after the game has loaded: enables the Play button
+// start
 export function setupStartScreen(canvas: HTMLCanvasElement) {
     const screen = document.getElementById('start-screen');
     const button = document.getElementById('play-button') as HTMLButtonElement | null;
     if (!screen || !button) {
-        started = true;            // no menu in the HTML → start straight away
+        started = true;         
         return;
     }
 
@@ -13,9 +13,9 @@ export function setupStartScreen(canvas: HTMLCanvasElement) {
     button.textContent = 'Igraj';
 
     button.addEventListener('click', () => {
-        screen.style.display = 'none';     // hide the menu
+        screen.style.display = 'none';     // skrije menu
         started = true;
-        canvas.requestPointerLock();       // lock the mouse right away
+        canvas.requestPointerLock();       // miska
     });
 
     window.addEventListener('keydown', (e) => {

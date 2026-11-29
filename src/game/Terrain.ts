@@ -140,7 +140,7 @@ export function getGroundHeight(x: number, z: number): number {
     return best === -Infinity ? 0 : best;
 }
 
-// Is there any dune triangle under the point (x, z)?
+// Is there any dune triangle under the point (x, z)
 export function isOnTerrain(x: number, z: number): boolean {
     for(const i of trianglesAt(x, z)){
         if(heightInTriangle(terrainTris[i], x, z) !== null) return true;

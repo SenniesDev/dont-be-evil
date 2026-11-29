@@ -8,14 +8,14 @@ import { getPlayerPosition, getPlayerYaw } from "./Player.ts";
 //Kamera tretje osebe. Kamera vedno stoji za dinom
 
 // ------Nastavitve ------ //
-const CAM_DISTANCE = 10;            // razdalja kamere od igralca
+const CAM_DISTANCE = 10;            // razdalja kamere od tarče/igralca
 const CHEST_HEIGHT = 1;            // kamera gleda v prsi, ne v noge
-const MIN_ABOVE_GROUND = 0.5;      // kamera ne gre v dune
+const MIN_ABOVE_GROUND = 0.5;      // kamera mora biti saj 0.5 nad dunom
 
 
 // ------ Stanje kamere ------ //
 let cameraTransform: Transform;
-let pitch = 0.4;                   // kot kamere nad obzorjem (radiani)
+let pitch = 0.4;                   // kot kamere nad obzorjem RADIANi
 
 // Poišče kamero v sceni in jo nastavi
 export function setupCamera(scene: Scene) {
@@ -23,24 +23,24 @@ export function setupCamera(scene: Scene) {
     if (!cameraEntity) throw Error("No camera in scene!");
 
     cameraTransform = cameraEntity.getComponent(Transform)!;
-    cameraTransform.transformType = TransformType.LookAt;   // kamera vedno gleda v tarčo
-    cameraTransform.up = vec3.fromValues(0, 1, 0);          // glTF je Y-up
+    cameraTransform.transformType = TransformType.LookAt;   //kamera vedno gleda v tarčo
+    cameraTransform.up = vec3.fromValues(0, 1, 0);          // glTF je Yup
 
     const camera = cameraEntity.getComponent(Camera)!;
-    camera.fovy = 75 * Math.PI / 180;// 75°
+    camera.fovy = 75 * Math.PI / 180;// 75° / navpicni zorni kot 
     camera.far = 1000;             // vidi do 1000 enot daleč
 }
 
 // Pokliče se vsako sličico PO !!! updatePlayer
 export function updateCamera() {
 
-    // --- kam gleda igralec ---//
+    // kam gleda igralec 
     const yaw = getPlayerYaw();
-    const forward = vec3.fromValues(Math.sin(yaw), 0, Math.cos(yaw));
+    const forward = vec3.fromValues(Math.sin(yaw), 0, Math.cos(yaw));//sin2 +cos2=1
 
-    // --- kamera na krogli okoli igralca ---//
+    //kamera na krogli okoli igralca 
     const p = getPlayerPosition();
-    const target = vec3.fromValues(p[0], p[1] + CHEST_HEIGHT, p[2]);
+    const target = vec3.fromValues(p[0], p[1] + CHEST_HEIGHT, p[2]);// gleda v prsa  
 
     const horizontal = Math.cos(pitch) * CAM_DISTANCE;   // kako daleč zadaj
     const vertical   = Math.sin(pitch) * CAM_DISTANCE;   // kako visoko nad prsmi
@@ -49,9 +49,9 @@ export function updateCamera() {
     let camY = target[1] + vertical;
     let camZ = target[2] - forward[2] * horizontal;
 
-    // --- kamera ne sme v dune ---//
+    // --- kamera ne sme v dune
     const minY = getGroundHeight(camX, camZ) + MIN_ABOVE_GROUND;
-    if (camY < minY) camY = minY;
+    if (camY < minY) camY = minY;// nastavi na prejsnjo 
 
     cameraTransform.location = vec3.fromValues(camX, camY, camZ);
     cameraTransform.target = target;

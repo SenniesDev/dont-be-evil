@@ -9,30 +9,29 @@ import type { AABB } from "./Collisions.ts";
 //preblizu začetka, tokenov ali drug drugemu
 //Preveri ali se dino dotika katerega kaktusa
 
-const CACTUS_MODEL = "data/cactus.gltf";
-const CACTUS_SCALE = 0.6;
-const NUM_CAC = 160;             
-const MAP_MARGIN = 10;
-const MIN_DIST_START = 10;
-const HITBOX_SHRINK = 0.15;               
+const CACTUS_MODEL = "data/cactus.gltf"; // model
+const CACTUS_SCALE = 0.6;// velikost modela
+const NUM_CAC = 160;        // st. kaktusov     
+const MAP_MARGIN = 10;     // odmik od roba mape
+const MIN_DIST_START = 10; // oddaljenost od spawna
+const HITBOX_SHRINK = 0.15;    // zoozanje skatle trka           
 
 const cacti: AABB[] = []; // shranjevanje aabb kaktusov 
 
-//
+//postavitev kaktusov
 export async function loadCacti(scene: Scene){
     for(let i = 0; i < NUM_CAC; i++){
-        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_START);
+        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_START);// izbira tocke dokler ne najde prave
         if(!point) break;
         const [x, z] = point;
 
-        const box = await placeModel(scene, CACTUS_MODEL, x, z, CACTUS_SCALE);
-        cacti.push(shrink(box, HITBOX_SHRINK));
+        const box = await placeModel(scene, CACTUS_MODEL, x, z, CACTUS_SCALE);// postavi model
+        cacti.push(shrink(box, HITBOX_SHRINK)); // da v seznam boxov
     }
 }
 
-// poklice vsako slicico dotik kaktusa = nova igra
 
-// Ali se dino trenutno dotika kateregakoli kaktusa?
+// Ali se dino dotika kaktusa 
 export function touchingCactus(): boolean {
     const me = getPlayerAABB();
     for (const box of cacti) {
@@ -41,7 +40,7 @@ export function touchingCactus(): boolean {
     return false;
 }
 
-//zmanša aabb po x in z na vsaki strani 
+// zmanša aabb po X in Z 
 function shrink(box: AABB, amount: number) : AABB {
     return{
         min: vec3.fromValues(box.min[0]+ amount, box.min[1], box.min[2] +amount),
