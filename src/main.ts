@@ -12,7 +12,6 @@ import type { Entity } from "./Entity.ts";
 import { loadTerrain, getGroundHeight, isOnTerrain } from "./game/Terrain.ts";
 import { loadPlayer, updatePlayer, getPlayerPosition, getPlayerYaw, resetPlayer } from "./game/Player.ts";
 import { setupCamera, updateCamera } from "./game/CameraController.ts";
-import { updateFps } from "./game/FpsCounter.ts";
 import { setupStartScreen, isGameStarted } from "./game/StartScreen.ts";
 import { loadTokens, updateTokens, resetTokens, allTokensCollected, getCollected, getTotal } from "./game/dataToken.ts";
 import { updateTimer, isTimeUp, resetTimer } from "./game/Timer.ts"
@@ -50,7 +49,7 @@ if (!scene) {
 }
 console.log(scene);
 
-// ------ Remove the little guy (keep camera, floor, light) ------ //
+// ------ Remove the little guy (keep camera, floor, light)------ //
 const littleGuy = scene.getEntityByName('Okostje');
 if (littleGuy) {
     const toRemove = scene.entities.filter((e) => {
@@ -74,12 +73,13 @@ await loadTerrain(scene);
 
 await loadTokens(scene);
 
+//-------Load the cacti-------//
 await loadCacti(scene);
 
-// ------ Load the man (.glb) ------ //
+// ------ Load the man------ //
 await loadPlayer(scene);
 
-// ------ Setup the camera ------ //
+// ------ Setup the camera ------//
 setupCamera(scene);
 
 // ------ Initalize GPU/Rendering specific interfaces ------ //
@@ -141,7 +141,7 @@ window.addEventListener('resize', (_) => resize());
 resize();
 
 
-// ------ Start game loop ------ //
+// ------ Start game loop ------//
 let lastTime = performance.now();
 
 function update(timestamp: number) {
@@ -152,8 +152,6 @@ function update(timestamp: number) {
     const dt = (timestamp - lastTime) / 1000;
     lastTime = timestamp;
 
-    // --- FPS ---
-    updateFps(dt);
 
     // --- igralec ---
     if (isGameStarted() && !isGameOver()) {
@@ -161,7 +159,7 @@ function update(timestamp: number) {
 
         if(!isPopupOpen()){
             updatePlayer(dt);
-            updateTokens(dt);
+            updateTokens();
         }
         updateTimer(dt);
 
@@ -189,6 +187,7 @@ function update(timestamp: number) {
 }
 
 setupStartScreen(canvas);
+setupPopups(canvas);
 setupEndScreen(canvas, () => {
     resetPlayer();
     resetTokens();

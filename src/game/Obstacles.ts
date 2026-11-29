@@ -4,19 +4,16 @@ import type { Entity } from "../Entity.ts";
 import { Transform } from "../components/Transform.ts";
 import { Mesh } from "../components/Mesh.ts";
 import { computeTransforms } from "../systems/TransformSystem.ts";
-import { loadGlb } from "./loadGlb.ts";
-import { getGroundHeight } from "./Terrain.ts";
+import { loadModel } from "./loadGlb.ts";
+import { getGroundHeight, FLOATS_PER_VERTEX } from "./Terrain.ts";
 import type { AABB } from "./Collisions.ts";
 
-const FLOATS_PER_VERTEX = 14;      // enako kot v Terrain.ts
 const obstacles: AABB[] = [];      // AABB vseh ovir (statične, izračunamo enkrat)
 
 // Naloži model kot oviro, ga postavi na tla v (x, z) in izračuna njegov AABB
 //Promise je async funkcija ki vrne AABB
 export async function placeModel(scene: Scene, path: string, x:number , z:number, scale: number) : Promise<AABB> {
-    const entities = await loadGlb(path, scene);
-    const root = entities.find((e) => e.parent === null);
-    if(!root) throw("kaktus has no root object");
+    const { root, entities } = await loadModel(path, scene);
 
     const t = root.getComponent(Transform)!;
     t.scale = vec3.fromValues(scale, scale, scale);

@@ -1,34 +1,6 @@
 import {vec3} from "gl-matrix";
 
-//krogla: sredisce + polmer
-export interface Sphere{
-    center: vec3;
-    radius: number;
-}
 
-// navpicna kapsula x/Z sredisca, visina dna in vrha odseka, polmer
-export interface Capsule {
-    x: number;
-    z: number;
-    bottomY : number; // tocke odseka
-    topY : number;
-    radius: number
-}
-
-//ali se krogla in kapsula sekata
-export function sphereVsCapsule(s: Sphere, c: Capsule): boolean {
-    // najbilzja tocka odsekakapsule do središča klroga
-    const closestY = Math.max(c.bottomY, Math.min(c.topY, s.center[1]));
-
-    // razlika med središčem krogle in to točko
-    const dx = s.center[0] - c.x;
-    const dy = s.center[1] - closestY;
-    const dz = s.center[2] - c.z;
-
-    // krogla proti krogli s kvadratom razdalje
-    const r = s.radius + c.radius;
-    return dx * dx + dy * dy + dz * dz < r * r;
-}
 
 // Osno poravnan očrtan okvir (AABB): najmanjši in največji X, Y, Z
 export interface AABB {

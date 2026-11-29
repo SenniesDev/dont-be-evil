@@ -2,16 +2,16 @@ import { vec3, quat } from "gl-matrix";
 import type { Scene } from "../Scene.ts";
 import type { Entity } from "../Entity.ts";
 import { Transform } from "../components/Transform.ts";
-import { isKeyDown, consumeMouseDX } from "../systems/InputSystem.ts";
-import { loadGlb } from "./loadGlb.ts";
+import { isKeyDown } from "../systems/InputSystem.ts";
+import { loadModel } from "./loadGlb.ts";
 import { getGroundHeight, isOnTerrain } from "./Terrain.ts";
-import type { Capsule, AABB } from "./Collisions.ts";
+import type { AABB } from "./Collisions.ts";
 import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
 // ------ Nastavitve ------ //
 
 const WALK_SPEED = 25;
-const TURN_SPEED = 5;
+const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
@@ -32,11 +32,7 @@ let onGround = true;
 // Naloži možička in ga postavi na začetek
 export async function loadPlayer(s: Scene){
     scene = s;
-    const entities = await loadGlb("data/dino.gltf", scene);
-
-    const root = entities.find((e) => e.parent === null);
-
-    if(!root) throw Error("dino.gltf has no root object");
+    const { root } = await loadModel("data/dino.gltf", scene);
     player = root;
 
     playerTransform = player.getComponent(Transform)!;
@@ -44,13 +40,13 @@ export async function loadPlayer(s: Scene){
     playerTransform.scale = vec3.fromValues(1,1,1);
 }
 
-
+/*
 
 function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolean {
     const dx = toX - fromX;
     const dz = toZ - fromZ;
     const dist = Math.hypot(dx, dz);
-    if(dist === 0) return false;  // ne premika se ni klanca
+    if(dist === 0) return false;  ///ne premika se ni klanca
 
     const aheadX = fromX + (dx / dist) * PROBE;
     const aheadZ = fromZ + (dz / dist) * PROBE;
@@ -58,6 +54,7 @@ function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolea
     const rise = getGroundHeight(aheadX, aheadZ) - getGroundHeight(fromX,fromZ)
     return rise/PROBE > MAX_SLOPE;
 }
+    */
 
 // Pokliče se vsako sličico: miška, gibanje, skok, animacija
 export function updatePlayer(dt: number) {
@@ -80,14 +77,13 @@ export function updatePlayer(dt: number) {
     //------ X in z preverimo posebej , da drsi ob robu, namesto da se zatakne 
     if(!isOnTerrain(newX, loc[2])) newX = loc[0];
     if(!isOnTerrain(newX, newZ)) newZ = loc[2];
-
+/*
     //----- toSteep korak ne velja
-
     if(tooSteep(loc[0], loc[2], newX, newZ)){
         newX = loc[0];
         newZ = loc[2];
     }
-
+*/
     playerTransform.location = vec3.fromValues(newX, loc[1], newZ);
 
         // --- trki z ovirami: AABB proti AABB, odziv = razmik ---
@@ -133,17 +129,6 @@ export function getPlayerPosition() {
 
 export function getPlayerYaw() {
     return yaw;
-}
-
-export function getPlayerCapsule(): Capsule {
-    const p = playerTransform.location;
-    return{
-        x: p[0],
-        z: p[2],
-        bottomY: p[1] + PLAYER_RADIUS,
-        topY: p[1] + PLAYER_HEIGHT - PLAYER_RADIUS,
-        radius: PLAYER_RADIUS
-    }
 }
 
 // AABB igralca: škatla okoli njegove kapsule

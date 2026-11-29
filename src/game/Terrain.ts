@@ -6,7 +6,8 @@ import { BasicMaterial } from "../data/Material.ts";
 import { computeTransforms } from "../systems/TransformSystem.ts";
 import { loadGlb } from "./loadGlb.ts";
 
-const FLOATS_PER_VERTEX = 14;          // 11 brez barv oglišč, 14 z barvami
+export const FLOATS_PER_VERTEX = 14;          // 11 brez barv oglišč, 14 z barvami
+const MAX_SPAWN_TRIES = 1000;
 const terrainTris: vec3[][] = [];      // trikotniki dun v svetovnih koordinatah
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
@@ -148,10 +149,20 @@ export function isOnTerrain(x: number, z: number): boolean {
 }
 
 // Naključna točka (x, z) kjerkoli na terenu, z odmikom od roba
-export function randomPointOnMap(margin: number): [number, number] {
+function randomPointOnMap(margin: number): [number, number] {
     const maxX = gridMinX + gridCols * CELL_SIZE;
     const maxZ = gridMinZ + gridRows * CELL_SIZE;
     const x = gridMinX + margin + Math.random() * (maxX - gridMinX - 2 * margin);
     const z = gridMinZ + margin + Math.random() * (maxZ - gridMinZ - 2 * margin);
     return [x, z];
+}
+
+export function randomSpawnPoint(margin: number, minDistStart: number): [number, number] | null {
+    for (let tries = 0; tries < MAX_SPAWN_TRIES; tries++) {
+        const [x, z] = randomPointOnMap(margin);
+        if (!isOnTerrain(x, z)) continue;
+        if (Math.hypot(x, z) < minDistStart) continue;
+        return [x, z];
+    }
+    return null;
 }

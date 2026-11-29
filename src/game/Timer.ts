@@ -24,17 +24,12 @@ export function updateTimer(dt: number) {
     }
 }
 
-export function stopTimer(){
-    running = false;
-}
+
 
 export function isTimeUp() {
     return timeUp;
 }
 
-export function getRemainningTime() {
-    return remaining;
-}
 
 function formatTime(seconds: number): string {
     const m = Math.floor(seconds / 60);
@@ -51,6 +46,5 @@ export function resetTimer() {
     timeUp = false;
     if (timerElement) {
         timerElement.textContent = `Čas: ${formatTime(remaining)}`;
-        timerElement.style.color = "white";
     }
 }
