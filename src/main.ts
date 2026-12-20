@@ -11,13 +11,14 @@ import { computeSkins } from "./systems/SkinningSystem.ts";
 import type { Entity } from "./Entity.ts";
 import { loadTerrain, getGroundHeight, isOnTerrain } from "./game/Terrain.ts";
 import { loadPlayer, updatePlayer, getPlayerPosition, getPlayerYaw, resetPlayer } from "./game/Player.ts";
-import { setupCamera, updateCamera } from "./game/CameraController.ts";
+import { resetCamera, setupCamera, updateCamera } from "./game/CameraController.ts";
 import { setupStartScreen, isGameStarted } from "./game/StartScreen.ts";
 import { loadTokens, updateTokens, resetTokens, allTokensCollected, getCollected, getTotal } from "./game/dataToken.ts";
 import { updateTimer, isTimeUp, resetTimer } from "./game/Timer.ts"
 import { loadCacti, touchingCactus } from "./game/Cactus.ts";
 import { showEndScreen, setupEndScreen, isGameOver } from "./game/EndScreen.ts";
 import { setupPopups, updatePopups, isPopupOpen, resetPopups } from "./game/Popups.ts";
+import { loadDust, updateDust, resetDust } from "./game/Dust.ts";
 
 
 // ------ Create sample scene ------ //
@@ -78,6 +79,9 @@ await loadCacti(scene);
 
 // ------ Load the man------ //
 await loadPlayer(scene);
+
+// _----- Load dust ------- // 
+await loadDust(scene);
 
 // ------ Setup the camera ------//
 setupCamera(scene);
@@ -159,6 +163,7 @@ function update(timestamp: number) {
 
         if(!isPopupOpen()){
             updatePlayer(dt);
+            updateDust(dt);
             updateTokens();
         }
         updateTimer(dt);
@@ -173,7 +178,7 @@ function update(timestamp: number) {
             showEndScreen(true, `Zbral si celoten digitalni profil uporabnika.\nGoogle ti je hvaležen.\n${score}`);
         }
     }
-    updateCamera();
+    updateCamera(dt);
 
     // --- animacije ---
     animateScene(scene, dt);
@@ -190,6 +195,8 @@ setupStartScreen(canvas);
 setupPopups(canvas);
 setupEndScreen(canvas, () => {
     resetPlayer();
+    resetDust();
+    resetCamera();
     resetTokens();
     resetTimer();
     resetPopups();

@@ -7,13 +7,16 @@ import { getGroundHeight, randomSpawnPoint } from "./Terrain.ts";
 import { getPlayerAABB } from "./Player.ts";
 import { aabbVsAabb } from "./Collisions.ts";
 import type { AABB } from "./Collisions.ts";
+import { vec4 } from "gl-matrix";
+import { Mesh } from "../components/Mesh.ts";
+import { BasicMaterial } from "../data/Material.ts";
 
 
 
 
 const TOKEN_SCALE = 0.3; // velikost tokena 
 const FLOATING = 1.0; // koliko je nad peskom
-const NUM_TOKENS = 1; // koliko tokenov
+const NUM_TOKENS = 10; // koliko tokenov
 const MAP_MARGIN = 15;   // odmik od roba       
 const MIN_DIST_PALYER = 9; // minimalna oddaljenost od spawnaa
 
@@ -22,7 +25,7 @@ const allTokens: Entity[] = []; // vsi zetoni za ponovno igro
 
 
 const TOKEN_HALF = TOKEN_SCALE;// kako blizu more igralec priti da collecta token 
- 
+
 
 let tokenScene : Scene;    // Scene za odstranjevanje tokenov
 let collected = 0; // koliko tokenov ima player
@@ -36,7 +39,15 @@ export async function loadTokens(scene: Scene) {
 
     for(const pos of positions){
 
-        const { root: token } = await loadModel("data/token.gltf", scene);
+        const { root: token, entities } = await loadModel("data/token.gltf", scene);
+
+        for (const e of entities) {
+            const mesh = e.getComponent(Mesh);
+            if (!mesh) continue;
+            for (const prim of mesh.getPrimitivesByMaterial(BasicMaterial) ?? []) {
+                (prim.material as BasicMaterial).emissive = vec4.fromValues(3.5, 0.05, 0.02, 1); //rdeckasto
+            }
+        }
 
         const tokenTransform = token.getComponent(Transform)!;
         tokenTransform.scale = vec3.fromValues(TOKEN_SCALE, TOKEN_SCALE, TOKEN_SCALE);

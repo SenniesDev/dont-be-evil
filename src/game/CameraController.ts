@@ -8,14 +8,20 @@ import { getPlayerPosition, getPlayerYaw } from "./Player.ts";
 //Kamera tretje osebe. Kamera vedno stoji za dinom
 
 // ------Nastavitve ------ //
-const CAM_DISTANCE = 10;            // razdalja kamere od tarče/igralca
-const CHEST_HEIGHT = 1;            // kamera gleda v prsi, ne v noge
+const CAM_DISTANCE = 5;            // razdalja kamere od tarče/igralca
+const CHEST_HEIGHT = 2;            // kamera gleda v prsi, ne v noge
 const MIN_ABOVE_GROUND = 0.5;      // kamera mora biti saj 0.5 nad dunom
 
 
 // ------ Stanje kamere ------ //
 let cameraTransform: Transform;
 let pitch = 0.4;                   // kot kamere nad obzorjem RADIANi
+
+const FOLOW_SPEED = 10 // kako hitro camera ujame pravo pozicijo 
+const LOOK_SPEED = 15 // kako hitro pogleda v tocko 
+
+let camPos: vec3 | null = null
+let lookPos: vec3 | null = null
 
 // Poišče kamero v sceni in jo nastavi
 export function setupCamera(scene: Scene) {
@@ -32,7 +38,7 @@ export function setupCamera(scene: Scene) {
 }
 
 // Pokliče se vsako sličico PO !!! updatePlayer
-export function updateCamera() {
+export function updateCamera(dt: number) {
 
     // kam gleda igralec 
     const yaw = getPlayerYaw();
@@ -45,14 +51,31 @@ export function updateCamera() {
     const horizontal = Math.cos(pitch) * CAM_DISTANCE;   // kako daleč zadaj
     const vertical   = Math.sin(pitch) * CAM_DISTANCE;   // kako visoko nad prsmi
 
-    let camX = target[0] - forward[0] * horizontal;
-    let camY = target[1] + vertical;
-    let camZ = target[2] - forward[2] * horizontal;
+    const desired =  vec3.fromValues(
+        target[0] - forward[0] * horizontal,
+        target[1] + vertical,
+        target[2] - forward[2] * horizontal);
+    
+    if(!camPos || !lookPos){
+        camPos = vec3.clone(desired)
+        lookPos = vec3.clone(target)
+    }
 
-    // --- kamera ne sme v dune
-    const minY = getGroundHeight(camX, camZ) + MIN_ABOVE_GROUND;
-    if (camY < minY) camY = minY;// nastavi na prejsnjo 
+    //linear Interpolation 
+    vec3.lerp(camPos, camPos, desired, 1 -Math.exp(-FOLOW_SPEED * dt));
+    vec3.lerp(lookPos, lookPos, target, 1 - Math.exp(-LOOK_SPEED * dt));
 
-    cameraTransform.location = vec3.fromValues(camX, camY, camZ);
-    cameraTransform.target = target;
+    const minY = getGroundHeight(camPos[0], camPos[2]) + MIN_ABOVE_GROUND;
+    if(camPos[1] < minY) camPos[1] = minY
+
+
+    cameraTransform.location = vec3.clone(camPos); // clone da now vektor
+    cameraTransform.target = vec3.clone(lookPos);
+}
+
+// ko igralec ponovno zacne igro kamero ponovno postavi za dinom
+
+export function resetCamera() {
+    camPos = null;
+    lookPos = null;
 }

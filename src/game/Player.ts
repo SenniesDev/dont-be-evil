@@ -32,7 +32,7 @@ let onGround = true;
 // Naloži možička in ga postavi na začetek
 export async function loadPlayer(s: Scene){
     scene = s;
-    const { root } = await loadModel("data/dino.gltf", scene);
+    const { root } = await loadModel("data/01-Dino.gltf", scene);
     player = root;
 
     playerTransform = player.getComponent(Transform)!;
@@ -90,7 +90,7 @@ export function updatePlayer(dt: number) {
     for (const box of getObstacles()) {
         const me = getPlayerAABB();
         if (aabbVsAabb(me, box)) {
-            const [pushX, pushZ] = pushOutXZ(me, box);
+            const [pushX, pushZ] = pushOutXZ(me, box);// se se ne uporablja 
             const l = playerTransform.location;
             playerTransform.location = vec3.fromValues(l[0] + pushX, l[1], l[2] + pushZ);
         }
@@ -119,7 +119,7 @@ export function updatePlayer(dt: number) {
         }
         playerTransform.location = vec3.fromValues(loc2[0], y, loc2[2]);
     }
-    playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw - Math.PI/2);
+    playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 }
 
 //Kamera rabi te podatke,da ve kam naj gleda
@@ -129,6 +129,10 @@ export function getPlayerPosition() {
 
 export function getPlayerYaw() {
     return yaw;
+}
+
+export function isPlayerOnGround() {
+    return onGround;
 }
 
 // AABB igralca škatla okoli njegove kapsule
@@ -146,5 +150,5 @@ export function resetPlayer() {
     velocityY = 0;
     onGround = true;
     playerTransform.location = vec3.fromValues(0, getGroundHeight(0, 0), 0);
-    playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw - Math.PI / 2);
+    playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 }
