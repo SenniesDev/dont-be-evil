@@ -24,7 +24,7 @@ interface Particle {
 const particles: Particle[] = [];
 let spawnAcc = 0; 
 
-// MOre se klicat pred craateBUffer
+// More se klicat pred craateBUffer
 
 export async function loadDust(scene: Scene){
     for(let i = 0; i < MAX_PARTICLES; i++){

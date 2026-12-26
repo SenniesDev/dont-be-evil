@@ -54,7 +54,7 @@ const AMBIENT     = vec3f(0.45, 0.45, 0.5); // light in shadows
 // ------ material phong ------ // 
 const KD = 1.0; // diffuse strength
 const KS = 0.15; // specular strength
-const SHININESS = 16.0; // higlights
+const SHININESS = 16.0; // highlights
 
 const EXPOSURE = 0.8;
 

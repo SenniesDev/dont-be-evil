@@ -24,17 +24,50 @@
           border-radius: 4px;
           pointer-events: none;
       }
-        #timer {
-            position: fixed;
-            top: 40px;
-            left: 8px;
-            padding: 4px 8px;
-            font: 14px monospace;
-            color: white;
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 4px;
-            pointer-events: none;
-        }
+      #timer {
+          position: fixed;
+          top: 40px;
+          left: 8px;
+          padding: 4px 8px;
+          font: 14px monospace;
+          color: white;
+          background: rgba(0, 0, 0, 0.5);
+          border-radius: 4px;
+          pointer-events: none;
+      }
+      #fps {
+          position: fixed;
+          top: 8px;
+          right: 8px;
+          padding: 4px 8px;
+          font: 14px monospace;
+          color: white;
+          background: rgba(0, 0, 0, 0.5);
+          border-radius: 4px;
+          pointer-events: none;
+      }
+      #lowfps {
+          position: fixed;
+          top: 72px;
+          right: 8px;
+          padding: 4px 8px;
+          font: 14px monospace;
+          color: white;
+          background: rgba(0, 0, 0, 0.5);
+          border-radius: 4px;
+          pointer-events: none;
+      }
+      #highfps {
+          position: fixed;
+          top: 40px;
+          right: 8px;
+          padding: 4px 8px;
+          font: 14px monospace;
+          color: white;
+          background: rgba(0, 0, 0, 0.5);
+          border-radius: 4px;
+          pointer-events: none;
+      }
       #start-screen {
           position: fixed;
           inset: 0;

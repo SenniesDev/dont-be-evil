@@ -8,7 +8,7 @@ import { getPlayerPosition, getPlayerYaw } from "./Player.ts";
 //Kamera tretje osebe. Kamera vedno stoji za dinom
 
 // ------Nastavitve ------ //
-const CAM_DISTANCE = 5;            // razdalja kamere od tarče/igralca
+const CAM_DISTANCE = 7;            // razdalja kamere od tarče/igralca
 const CHEST_HEIGHT = 2;            // kamera gleda v prsi, ne v noge
 const MIN_ABOVE_GROUND = 0.5;      // kamera mora biti saj 0.5 nad dunom
 
@@ -17,7 +17,7 @@ const MIN_ABOVE_GROUND = 0.5;      // kamera mora biti saj 0.5 nad dunom
 let cameraTransform: Transform;
 let pitch = 0.4;                   // kot kamere nad obzorjem RADIANi
 
-const FOLOW_SPEED = 10 // kako hitro camera ujame pravo pozicijo 
+const FOLLOW_SPEED = 8 // kako hitro camera ujame pravo pozicijo
 const LOOK_SPEED = 15 // kako hitro pogleda v tocko 
 
 let camPos: vec3 | null = null
@@ -62,7 +62,7 @@ export function updateCamera(dt: number) {
     }
 
     //linear Interpolation 
-    vec3.lerp(camPos, camPos, desired, 1 -Math.exp(-FOLOW_SPEED * dt));
+    vec3.lerp(camPos, camPos, desired, 1 -Math.exp(-FOLLOW_SPEED * dt));
     vec3.lerp(lookPos, lookPos, target, 1 - Math.exp(-LOOK_SPEED * dt));
 
     const minY = getGroundHeight(camPos[0], camPos[2]) + MIN_ABOVE_GROUND;

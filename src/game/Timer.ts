@@ -2,9 +2,15 @@
 const TIME_LIMIT = 120;
 
 const timerElement = document.getElementById('timer');
+const fpsElement = document.getElementById('fps');
+const fpsLowElement = document.getElementById('lowfps');
+const fpsHighElement = document.getElementById('highfps');
+
 let remaining = TIME_LIMIT;
 let timeUp = false;
 let running = true;
+let maxFPS = 0;
+let minFPS = 100000;
 
 export function updateTimer(dt: number) {
     
@@ -12,11 +18,23 @@ export function updateTimer(dt: number) {
 
     remaining -= dt;
 
+    // FPS counters (max, min, current)
+    let fps = 1 / dt
+    if(maxFPS < fps) {
+        maxFPS = fps;
+        fpsHighElement.textContent = `High: ${Math.round(maxFPS)}`;
+    }
+    if(minFPS > fps) {
+        minFPS = fps;
+        fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`
+    }
+    fpsElement.textContent = `FPS: ${Math.round(fps)}`
+
     if(remaining <= 0){
         remaining = 0;
         running = false;
         timeUp = true;
-        console.log("ČAC JE POTEKEL");
+        console.log("ČAS JE POTEKEL!");
     }
 
     if(timerElement){
