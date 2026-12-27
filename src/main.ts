@@ -20,7 +20,6 @@ import { showEndScreen, setupEndScreen, isGameOver } from "./game/EndScreen.ts";
 import { setupPopups, updatePopups, isPopupOpen, resetPopups } from "./game/Popups.ts";
 import { loadDust, updateDust, resetDust } from "./game/Dust.ts";
 
-
 // ------ Create sample scene ------ //
 
 const gltfParser = new GLTFParser();
@@ -153,7 +152,7 @@ function update(timestamp: number) {
         return;
     }
 
-    const dt = (timestamp - lastTime) / 1000;
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
     lastTime = timestamp;
 
 

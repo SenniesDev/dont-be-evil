@@ -9,6 +9,7 @@ import type { MaterialConstructor } from "../Utils.ts";
  */
 export class Mesh implements Component {
     primitives: Map<MaterialConstructor, Primitive[]> = new Map();
+    morphAnimation?: { times: number[], weights: number[] }; // morph animation
 
     constructor() {}
 

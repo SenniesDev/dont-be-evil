@@ -12,6 +12,9 @@ export class Primitive {
     indices: Uint32Array | Uint16Array;
     material: Material;
     skinVertices: ArrayBuffer | null;
+    morph?: { base: Float32Array, positions: Float32Array, normals: Float32Array | null }; // morph target animation
+    verticesDirty = false;
+
 
     vertexBuffer: GPUBuffer | null = null;
     skinVertexBuffer: GPUBuffer | null = null;

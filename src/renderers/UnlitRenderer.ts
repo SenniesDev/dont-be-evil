@@ -16,6 +16,7 @@ import shaderCode from "../shaders/Unlit.wgsl?raw";
 export class UnlitRenderer {
     pipeline: GPURenderPipeline;        // for objects without skeleton
     skinnedPipeline: GPURenderPipeline; // for objects with skeleton
+    device: GPUDevice;
 
     // Bind groups are constructed based on the level of change
     // during the render pass execution: frame bind group is set
@@ -32,11 +33,12 @@ export class UnlitRenderer {
         camera: Entity,
         depthTextureFormat: GPUTextureFormat,
         outputTextureFormat: GPUTextureFormat,
-        renderState: RenderState
+        renderState: RenderState,
     ) {
         if (!camera) {
             throw Error("No camera provided to Unlit Renderer!");
         }
+        this.device = renderState.device
 
         // Bind Group Layouts
 
@@ -291,6 +293,11 @@ export class UnlitRenderer {
 
                 if (!modelBindGroup || !materialBindGroup || !vertexBuffer || !indexBuffer) {
                     continue;
+                }
+
+                if (primitive.verticesDirty) {
+                    this.device.queue.writeBuffer(vertexBuffer, 0, primitive.vertices);
+                    primitive.verticesDirty = false;
                 }
 
                 const skinBindGroup = this.skinBindGroups.get(entity);

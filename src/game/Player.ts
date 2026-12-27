@@ -8,6 +8,9 @@ import { getGroundHeight, isOnTerrain } from "./Terrain.ts";
 import type { AABB } from "./Collisions.ts";
 import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
+import { Mesh } from "../components/Mesh.ts";
+import { animateMorph } from "../components/MorphAnimation.ts"
+
 // ------ Nastavitve ------ //
 
 const WALK_SPEED = 25;
@@ -29,11 +32,13 @@ let playerTransform: Transform;
 let yaw = 0;                   // smer, v katero gleda (radiani)
 let velocityY = 0;             // trenutna hitrost skoka
 let onGround = true;
+let animated: Entity | undefined;
 
 // Naloži možička in ga postavi na začetek
 export async function loadPlayer(s: Scene){
     scene = s;
-    const { root } = await loadModel("data/01-Dino.gltf", scene);
+    const { root, entities } = await loadModel("data/01-Dino.gltf", scene);
+    animated = entities.find(e => e.getComponent(Mesh)?.morphAnimation);
     player = root;
 
     playerTransform = player.getComponent(Transform)!;
@@ -132,6 +137,9 @@ export function updatePlayer(dt: number) {
         playerTransform.location = vec3.fromValues(loc2[0], y, loc2[2]);
     }
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
+
+    // Animation
+    if(animated && onGround) animateMorph(animated, isRunning ? dt * 1.4 : dt) // running speed affects animation speed
 }
 
 //Kamera rabi te podatke,da ve kam naj gleda

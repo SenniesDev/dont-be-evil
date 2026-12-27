@@ -391,7 +391,22 @@ export class GLTFParser {
             }
         }
 
-        return new Primitive(vertices, indices, material, skinVertices);
+        // Morph target animation
+        const result = new Primitive(vertices, indices, material, skinVertices);
+
+        const target = primitive.targets?.[0];
+        if (target?.['POSITION'] !== undefined) {
+            const pos = await this.parseAccessor(target['POSITION']);
+            const nor = target['NORMAL'] !== undefined ? await this.parseAccessor(target['NORMAL']) : null;
+            if (pos) {
+                result.morph = {
+                    base: vertices.slice(),
+                    positions: pos.data as Float32Array,
+                    normals: nor ? nor.data as Float32Array : null,
+                };
+            }
+        }
+        return result;
     }
 
     async parseAccessor(index: number) {
@@ -707,6 +722,21 @@ export class GLTFParser {
 
             const entity = await this.parseNode(target.node);
             if (!entity) {
+                continue;
+            }
+
+            // Morph target animation
+            if (target.path === 'weights') {
+                const input = await this.parseAccessor(sampler.input);
+                const output = await this.parseAccessor(sampler.output);
+                const mesh = entity.getComponent(Mesh);
+                if (input && output && mesh) {
+                    const cubic = sampler.interpolation === 'CUBICSPLINE';
+                    mesh.morphAnimation = {
+                        times: Array.from(input.data),
+                        weights: Array.from({ length: input.count }, (_, i) => output.data[cubic ? 3 * i + 1 : i]),
+                    };
+                }
                 continue;
             }
 
