@@ -5,10 +5,13 @@ import { Mesh } from "../components/Mesh.ts";
 import { BasicMaterial } from "../data/Material.ts";
 import { computeTransforms } from "../systems/TransformSystem.ts";
 import { loadGlb } from "./loadGlb.ts";
+import { PLAYER_SPAWN, isSteepAt } from "./Player.ts"
 
 export const FLOATS_PER_VERTEX = 14;          // 11 brez barv oglišč, 14 z barvami
 const MAX_SPAWN_TRIES = 1000;
 const terrainTris: vec3[][] = [];      // trikotniki dun v svetovnih koordinatah
+const MAX_SLOPE_DEG = 60;
+const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180)
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
 let gridMinX = 0; // levi rob mreže
@@ -157,11 +160,20 @@ function randomPointOnMap(margin: number): [number, number] {
     return [x, z];
 }
 
-export function randomSpawnPoint(margin: number, minDistStart: number): [number, number] | null {
+export function randomSpawnPoint(
+    margin: number,
+    minDistStart: number,
+    taken: [number, number][] = [], // already taken spots by other (obstacles)
+    minDistTaken = 0, // minimum distance from already taken spots
+    ): [number, number] | null {
+    const [sx, , sz] = PLAYER_SPAWN;
+
     for (let tries = 0; tries < MAX_SPAWN_TRIES; tries++) {
         const [x, z] = randomPointOnMap(margin);
         if (!isOnTerrain(x, z)) continue;
-        if (Math.hypot(x, z) < minDistStart) continue;
+        if (isSteepAt(x, z, MAX_SLOPE)) continue;
+        if (Math.hypot(x - sx, z - sz) < minDistStart) continue;
+        if (taken.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < minDistTaken)) continue; // is any object within taken too close?
         return [x, z];
     }
     return null;

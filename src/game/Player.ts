@@ -15,11 +15,12 @@ const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
-const MAX_SLOPE_DEG = 35; // najbolj strmo kar lahko prehodi 
-const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// toSteep
+const MAX_SLOPE_DEG = 45; // najbolj strmo kar lahko prehodi
+const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
 const PROBE = 0.5 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
+export const PLAYER_SPAWN = [0, 0, 0]
 
 // ------ Stanje igralca (samo za to datoteko) ------ //
 let scene: Scene;
@@ -36,11 +37,11 @@ export async function loadPlayer(s: Scene){
     player = root;
 
     playerTransform = player.getComponent(Transform)!;
-    playerTransform.location = vec3.fromValues(0, 0, 0);
+    let [x, y, z] = PLAYER_SPAWN
+    playerTransform.location = vec3.fromValues(x, y, z);
     playerTransform.scale = vec3.fromValues(1,1,1);
 }
 
-/*
 
 function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolean {
     const dx = toX - fromX;
@@ -54,7 +55,13 @@ function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolea
     const rise = getGroundHeight(aheadX, aheadZ) - getGroundHeight(fromX,fromZ)
     return rise/PROBE > MAX_SLOPE;
 }
-    */
+
+// helper function for calculating steepness
+export function isSteepAt(x: number, z: number, slope: number): boolean {
+    const gx = (getGroundHeight(x + PROBE, z) - getGroundHeight(x - PROBE, z)) / (2 * PROBE);
+    const gz = (getGroundHeight(x, z + PROBE) - getGroundHeight(x, z - PROBE)) / (2 * PROBE);
+    return Math.hypot(gx, gz) > slope;
+}
 
 // Pokliče se vsako sličico: miška, gibanje, skok, animacija
 export function updatePlayer(dt: number) {
@@ -77,13 +84,15 @@ export function updatePlayer(dt: number) {
     //------ X in z preverimo posebej , da drsi ob robu, namesto da se zatakne 
     if(!isOnTerrain(newX, loc[2])) newX = loc[0];
     if(!isOnTerrain(newX, newZ)) newZ = loc[2];
-/*
-    //----- toSteep korak ne velja
-    if(tooSteep(loc[0], loc[2], newX, newZ)){
+
+    //----- toSteep
+    const nextY = loc[1] + (velocityY - GRAVITY * dt) * dt;
+    const hitsGround = onGround || getGroundHeight(newX, newZ) > nextY;
+    if (hitsGround && tooSteep(loc[0], loc[2], newX, newZ)) {
         newX = loc[0];
         newZ = loc[2];
     }
-*/
+
     playerTransform.location = vec3.fromValues(newX, loc[1], newZ);
 
         // --- trki z ovirami: AABB proti AABB, odziv = razmik ---
@@ -96,13 +105,16 @@ export function updatePlayer(dt: number) {
         }
     }
 
+
+
+    const loc2 = playerTransform.location;
+
     // --- skakanje in višina tal ---
-    if (isKeyDown("Space") && onGround) {
+    if (isKeyDown("Space") && onGround && !isSteepAt(loc2[0], loc2[2], MAX_SLOPE)) {
         velocityY = JUMP_SPEED;
         onGround = false;
     }
 
-    const loc2 = playerTransform.location;
     const groundY = getGroundHeight(loc2[0], loc2[2]);
 
     if (onGround) {

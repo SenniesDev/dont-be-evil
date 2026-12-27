@@ -4,6 +4,7 @@ import { randomSpawnPoint } from "./Terrain.ts";
 import { placeModel } from "./Obstacles.ts";
 import { getPlayerAABB } from "./Player.ts";
 import { aabbVsAabb } from "./Collisions.ts";
+import { tokenSpots } from "./dataToken.ts"
 import type { AABB } from "./Collisions.ts";
 //Ob nalaganju po mapi nakljucno postavi do NUM_CAC kaktusov tako, da niso
 //preblizu začetka, tokenov ali drug drugemu
@@ -13,21 +14,26 @@ const CACTUS_MODEL = "data/cactus.gltf"; // model
 const CACTUS_SCALE = 0.6;// velikost modela
 const NUM_CAC = 160;        // st. kaktusov     
 const MAP_MARGIN = 10;     // odmik od roba mape
-const MIN_DIST_START = 10; // oddaljenost od spawna
-const HITBOX_SHRINK = 0.15;    // zoozanje skatle trka           
+const MIN_DIST_START = 15; // oddaljenost od spawna
+const HITBOX_SHRINK = 0.15;    // zoozanje skatle trka
+const MIN_DIST_BETWEEN = 8; // min distance between cacti
 
-const cacti: AABB[] = []; // shranjevanje aabb kaktusov 
+const cacti: AABB[] = []; // shranjevanje aabb kaktusov
 
 //postavitev kaktusov
 export async function loadCacti(scene: Scene){
+    const spots: [number, number][] = [...tokenSpots]; // so the tokens AND cacti don't overlap
+
     for(let i = 0; i < NUM_CAC; i++){
-        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_START);// izbira tocke dokler ne najde prave
+        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_START, spots, MIN_DIST_BETWEEN);// izbira tocke dokler ne najde prave
         if(!point) break;
+        spots.push(point);
         const [x, z] = point;
 
         const box = await placeModel(scene, CACTUS_MODEL, x, z, CACTUS_SCALE);// postavi model
         cacti.push(shrink(box, HITBOX_SHRINK)); // da v seznam boxov
     }
+    console.log(`Placed ${cacti.length} / ${NUM_CAC} cacti.`);
 }
 
 

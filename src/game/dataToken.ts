@@ -18,7 +18,8 @@ const TOKEN_SCALE = 0.3; // velikost tokena
 const FLOATING = 1.0; // koliko je nad peskom
 const NUM_TOKENS = 10; // koliko tokenov
 const MAP_MARGIN = 15;   // odmik od roba       
-const MIN_DIST_PALYER = 9; // minimalna oddaljenost od spawnaa
+const MIN_DIST_PLAYER = 9; // minimalna oddaljenost od spawnaa
+const MIN_DIST_BETWEEN = 15; // min distance between each token
 
 const tokens: Entity[] = []; // ze pobrano zetoni 
 const allTokens: Entity[] = []; // vsi zetoni za ponovno igro 
@@ -61,13 +62,16 @@ export async function loadTokens(scene: Scene) {
     updateCounter(); // dpda v counter
 }
 
+export const tokenSpots: [number, number][] = []; // x, z of all tokens
+
 // Poisce nakljucne pozicije za elemente 
 function randomPosition(): vec3[] {
     const result: vec3[] = [];
 
     for(let i = 0; i < NUM_TOKENS; i++){
-        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_PALYER);
+        const point = randomSpawnPoint(MAP_MARGIN, MIN_DIST_PLAYER, tokenSpots, MIN_DIST_BETWEEN);
         if(!point) break;
+        tokenSpots.push(point);
         const [x, z] = point;
 
         const y = getGroundHeight(x, z) + FLOATING;
