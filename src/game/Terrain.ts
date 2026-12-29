@@ -11,7 +11,8 @@ export const FLOATS_PER_VERTEX = 14;          // 11 brez barv oglišč, 14 z bar
 const MAX_SPAWN_TRIES = 1000;
 const terrainTris: vec3[][] = [];      // trikotniki dun v svetovnih koordinatah
 const MAX_SLOPE_DEG = 60;
-const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180)
+const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);
+const MAP_SCALE = 1;
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
 let gridMinX = 0; // levi rob mreže
@@ -23,33 +24,35 @@ let grid: number[][] = [];
 
 // Naloži dune, jih pomanjša in pripravi trikotnike za hojo
 export async function loadTerrain(scene: Scene) {
-    await loadGlb("data/dunes.glb", scene);
+    const entities = await loadGlb("data/01Desert-Enviroment.glb", scene);
 
-    const dunes = scene.getEntityByName('Dunes_tile_1')!;
-    const dunesTransform = dunes.getComponent(Transform)!;
-    dunesTransform.scale = vec3.fromValues(0.01, 0.01, 0.01);
-    dunesTransform.location = vec3.fromValues(0, 0, 0);
-
-    // izračuna world matrix, da vemo, kje so dune v svetu
+    // scale and position of map
+    for (const e of entities) {
+        if (e.parent) continue;
+        const t = e.getComponent(Transform)!;
+        t.location = vec3.scale(vec3.create(), t.location, MAP_SCALE);
+        t.scale = vec3.scale(vec3.create(), t.scale, MAP_SCALE);
+    }
     computeTransforms(scene);
 
-    const dunesMeshEntity = scene.getEntityByName('D_tile_1')!;
-    const dunesMesh = dunesMeshEntity.getComponent(Mesh)!;
-    const dunesWorld = dunesMeshEntity.getComponent(Transform)!.worldMatrix;
-    const dunesPrims = dunesMesh.getPrimitivesByMaterial(BasicMaterial)!;
+    for (const e of entities) {
+        const transform = e.getComponent(Transform)!;
+        transform.isStatic = true;   // don't move the map
 
-    for (const prim of [dunesPrims[1], dunesPrims[2]]) {   // skale + pesek, brez dreves
-        const v = prim.vertices;
-        const idx = prim.indices;
-        const toWorld = (i: number) => {
-            const p = vec3.fromValues(
-                v[i * FLOATS_PER_VERTEX],
-                v[i * FLOATS_PER_VERTEX + 1],
-                v[i * FLOATS_PER_VERTEX + 2]);
-            return vec3.transformMat4(p, p, dunesWorld);
-        };
-        for (let t = 0; t < idx.length; t += 3) {
-            terrainTris.push([toWorld(idx[t]), toWorld(idx[t + 1]), toWorld(idx[t + 2])]);
+        const prims = e.getComponent(Mesh)?.getPrimitivesByMaterial(BasicMaterial) ?? [];
+        for (const prim of prims) {
+            const v = prim.vertices;
+            const idx = prim.indices;
+            const toWorld = (i: number) => {
+                const p = vec3.fromValues(
+                    v[i * FLOATS_PER_VERTEX],
+                    v[i * FLOATS_PER_VERTEX + 1],
+                    v[i * FLOATS_PER_VERTEX + 2]);
+                return vec3.transformMat4(p, p, transform.worldMatrix);
+            };
+            for (let t = 0; t < idx.length; t += 3) {
+                terrainTris.push([toWorld(idx[t]), toWorld(idx[t + 1]), toWorld(idx[t + 2])]);
+            }
         }
     }
 
