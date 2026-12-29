@@ -6,6 +6,7 @@ import { BasicMaterial } from "../data/Material.ts";
 import { computeTransforms } from "../systems/TransformSystem.ts";
 import { loadGlb } from "./loadGlb.ts";
 import { PLAYER_SPAWN, isSteepAt } from "./Player.ts"
+import type {Entity} from "../Entity.ts";
 
 export const FLOATS_PER_VERTEX = 14;          // 11 brez barv oglišč, 14 z barvami
 const MAX_SPAWN_TRIES = 1000;
@@ -13,6 +14,7 @@ const terrainTris: vec3[][] = [];      // trikotniki dun v svetovnih koordinatah
 const MAX_SLOPE_DEG = 60;
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);
 const MAP_SCALE = 1;
+const MAX_SPAWN_DIFF = 8; // for dataTokens
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
 let gridMinX = 0; // levi rob mreže
@@ -21,13 +23,29 @@ let gridCols = 0;  // st celic v smeri x
 let gridRows = 0;  // st celic v smeri z
 let grid: number[][] = [];
 
+export const PLAYER_NAME = "dino";
+export const CACTUS_NAME = "SM_Cactus";
+export const ROCK_NAME = "SM_ENV_rock_snow"; // large rocks, terrain related
+export const STONE_NAME = "SM_ENV_stone_snow"; // small stones
+
+// function that checks, if it or any of its parents have
+export function isPartOf(e: Entity | null, name: string): boolean {
+    for (; e; e = e.parent) if(e.name?.startsWith(name)) return true;
+    return false;
+}
 
 // Naloži dune, jih pomanjša in pripravi trikotnike za hojo
 export async function loadTerrain(scene: Scene) {
     const entities = await loadGlb("data/01Desert-Enviroment.glb", scene);
 
-    // scale and position of map
+    // Visualize - correctly scale and position the map
     for (const e of entities) {
+        // Skip over player
+        if (isPartOf(e, PLAYER_NAME)) {
+            console.log
+            continue;
+        }
+
         if (e.parent) continue;
         const t = e.getComponent(Transform)!;
         t.location = vec3.scale(vec3.create(), t.location, MAP_SCALE);
@@ -35,7 +53,12 @@ export async function loadTerrain(scene: Scene) {
     }
     computeTransforms(scene);
 
+    // Hitboxes
     for (const e of entities) {
+        // Skip over player & cacti
+        if (isPartOf(e, PLAYER_NAME)) continue;
+        if (isPartOf(e, CACTUS_NAME)) continue;
+
         const transform = e.getComponent(Transform)!;
         transform.isStatic = true;   // don't move the map
 
@@ -57,6 +80,7 @@ export async function loadTerrain(scene: Scene) {
     }
 
     buildGrid();
+    return entities;
 }
 
 function buildGrid() {
@@ -171,9 +195,12 @@ export function randomSpawnPoint(
     ): [number, number] | null {
     const [sx, , sz] = PLAYER_SPAWN;
 
+    const sy = getGroundHeight(sx, sz);
+
     for (let tries = 0; tries < MAX_SPAWN_TRIES; tries++) {
         const [x, z] = randomPointOnMap(margin);
         if (!isOnTerrain(x, z)) continue;
+        if (getGroundHeight(x, z) > sy + MAX_SPAWN_DIFF) continue;
         if (isSteepAt(x, z, MAX_SLOPE)) continue;
         if (Math.hypot(x - sx, z - sz) < minDistStart) continue;
         if (taken.some(([tx, tz]) => Math.hypot(x - tx, z - tz) < minDistTaken)) continue; // is any object within taken too close?

@@ -1,11 +1,13 @@
 import type { Scene } from "../Scene.ts";
 import { vec3 } from "gl-matrix";
-import { randomSpawnPoint } from "./Terrain.ts";
-import { placeModel } from "./Obstacles.ts";
+import {CACTUS_NAME, isPartOf, randomSpawnPoint} from "./Terrain.ts";
+import {computeAABB, placeModel} from "./Obstacles.ts";
 import { getPlayerAABB } from "./Player.ts";
 import { aabbVsAabb } from "./Collisions.ts";
 import { tokenSpots } from "./dataToken.ts"
 import type { AABB } from "./Collisions.ts";
+import type {Entity} from "../Entity.ts";
+import {Mesh} from "../components/Mesh.ts";
 //Ob nalaganju po mapi nakljucno postavi do NUM_CAC kaktusov tako, da niso
 //preblizu začetka, tokenov ali drug drugemu
 //Preveri ali se dino dotika katerega kaktusa
@@ -21,6 +23,7 @@ const MIN_DIST_BETWEEN = 8; // min distance between cacti
 const cacti: AABB[] = []; // shranjevanje aabb kaktusov
 
 //postavitev kaktusov
+/*
 export async function loadCacti(scene: Scene){
     const spots: [number, number][] = [...tokenSpots]; // so the tokens AND cacti don't overlap
 
@@ -35,7 +38,15 @@ export async function loadCacti(scene: Scene){
     }
     console.log(`Placed ${cacti.length} / ${NUM_CAC} cacti.`);
 }
+*/
 
+// new loadCacti (no longer random positions assignment at the start)
+export function loadCacti(entities: Entity[]) {
+    for (const e of entities) {
+        if (!isPartOf(e, CACTUS_NAME) || !e.getComponent(Mesh)) continue;
+        cacti.push(shrink(computeAABB([e]), HITBOX_SHRINK));
+    }
+}
 
 // Ali se dino dotika kaktusa 
 export function touchingCactus(): boolean {

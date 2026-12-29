@@ -66,22 +66,21 @@ if (littleGuy) {
 const oldFloor = scene.getEntityByName('Ravnina.004');
 if (oldFloor) scene.removeEntity(oldFloor);
 
-//---------Load the Dunes---------//
-await loadTerrain(scene);
-
-//--------Load the tokens--------//
-
-await loadTokens(scene);
-
+//---------Load the Map---------//
+const map = await loadTerrain(scene);
+console.log("MAIN: Successfully loaded the terrain.")
 //-------Load the cacti-------//
-await loadCacti(scene);
-
-// ------ Load the man------ //
-await loadPlayer(scene);
-
+await loadCacti(map);
+console.log("MAIN: Successfully loaded the cacti.")
+//--------Load the tokens--------//
+await loadTokens(scene);
+console.log("MAIN: Successfully loaded the tokens.")
+// ------ Load the dino------ //
+await loadPlayer(scene, map);
+console.log("MAIN: Successfully loaded the dino.")
 // _----- Load dust ------- // 
 await loadDust(scene);
-
+console.log("MAIN: Successfully loaded the dust.")
 // ------ Setup the camera ------//
 setupCamera(scene);
 

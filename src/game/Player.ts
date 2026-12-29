@@ -4,7 +4,7 @@ import type { Entity } from "../Entity.ts";
 import { Transform } from "../components/Transform.ts";
 import { isKeyDown } from "../systems/InputSystem.ts";
 import { loadModel } from "./loadGlb.ts";
-import { getGroundHeight, isOnTerrain } from "./Terrain.ts";
+import { getGroundHeight, isOnTerrain, isPartOf, PLAYER_NAME } from "./Terrain.ts";
 import type { AABB } from "./Collisions.ts";
 import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
@@ -23,7 +23,7 @@ const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
 const PROBE = 0.5 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
-export const PLAYER_SPAWN = [0, 0, 0]
+export const PLAYER_SPAWN = [0, 0, 0];
 
 // ------ Stanje igralca (samo za to datoteko) ------ //
 let scene: Scene;
@@ -35,14 +35,13 @@ let onGround = true;
 let animated: Entity | undefined;
 
 // Naloži možička in ga postavi na začetek
-export async function loadPlayer(s: Scene){
+export function loadPlayer(s: Scene, entities: Entity[]) {
     scene = s;
-    const { root, entities } = await loadModel("data/01-Dino.gltf", scene);
-    animated = entities.find(e => e.getComponent(Mesh)?.morphAnimation);
-    player = root;
+    player = entities.find(e => !e.parent && e.name?.startsWith(PLAYER_NAME))!;
+    animated = entities.find(e => isPartOf(e, PLAYER_NAME) && e.getComponent(Mesh)?.morphAnimation);
 
     playerTransform = player.getComponent(Transform)!;
-    let [x, y, z] = PLAYER_SPAWN
+    let [x, y, z] = PLAYER_SPAWN;
     playerTransform.location = vec3.fromValues(x, y, z);
     playerTransform.scale = vec3.fromValues(1,1,1);
 }

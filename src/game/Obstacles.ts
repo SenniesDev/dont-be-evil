@@ -40,7 +40,7 @@ export async function loadObstacle(scene: Scene, path: string, x:number, z: numb
 }
 
 // AABB iz vseh oglišč modela v svetovnih koordinatah
-function computeAABB(entities: Entity[]): AABB {
+export function computeAABB(entities: Entity[]): AABB {
     const min = vec3.fromValues(Infinity, Infinity, Infinity);
     const max = vec3.fromValues(-Infinity, -Infinity, -Infinity);
     const p = vec3.create();

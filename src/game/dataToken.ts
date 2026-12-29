@@ -16,7 +16,7 @@ import { BasicMaterial } from "../data/Material.ts";
 
 const TOKEN_SCALE = 0.3; // velikost tokena 
 const FLOATING = 1.0; // koliko je nad peskom
-const NUM_TOKENS = 10; // koliko tokenov
+const NUM_TOKENS = 100; // koliko tokenov // TEMPORARY NUMBER FOR VISUALIZATION PURPOSES ONLY
 const MAP_MARGIN = 15;   // odmik od roba       
 const MIN_DIST_PLAYER = 9; // minimalna oddaljenost od spawnaa
 const MIN_DIST_BETWEEN = 15; // min distance between each token
@@ -46,7 +46,7 @@ export async function loadTokens(scene: Scene) {
             const mesh = e.getComponent(Mesh);
             if (!mesh) continue;
             for (const prim of mesh.getPrimitivesByMaterial(BasicMaterial) ?? []) {
-                (prim.material as BasicMaterial).emissive = vec4.fromValues(3.5, 0.05, 0.02, 1); //rdeckasto
+                (prim.material as BasicMaterial).emissive = vec4.fromValues(0.05, 3.5, 0.02, 1); //rdeckasto
             }
         }
 
@@ -75,6 +75,7 @@ function randomPosition(): vec3[] {
         const [x, z] = point;
 
         const y = getGroundHeight(x, z) + FLOATING;
+        //console.log(y);
         result.push(vec3.fromValues(x, y, z));
     }
     return result;
