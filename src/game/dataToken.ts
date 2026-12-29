@@ -81,7 +81,9 @@ function randomPosition(): vec3[] {
 }
 
 
-// vsako slicico gleda ce je treba posodobit tokene 
+// vsako slicico gleda ce je treba posodobit tokene
+const tokenBox: AABB = { min: vec3.create(), max: vec3.create() } // Reusing bounding box - less lagspikes
+
 export function updateTokens() { 
     const player =  getPlayerAABB();
 
@@ -89,10 +91,8 @@ export function updateTokens() {
         const token = tokens[i];
         const loc = token.getComponent(Transform)!.location;
 
-        const tokenBox: AABB = {
-            min: vec3.fromValues(loc[0] - TOKEN_HALF, loc[1] - TOKEN_HALF, loc[2] - TOKEN_HALF),
-            max: vec3.fromValues(loc[0] + TOKEN_HALF, loc[1] + TOKEN_HALF, loc[2] + TOKEN_HALF),
-        };
+        vec3.set(tokenBox.min, loc[0] - TOKEN_HALF, loc[1] - TOKEN_HALF, loc[2] - TOKEN_HALF);
+        vec3.set(tokenBox.max, loc[0] + TOKEN_HALF, loc[1] + TOKEN_HALF, loc[2] + TOKEN_HALF);
 
         if(aabbVsAabb(tokenBox, player)){
             tokenScene.removeEntity(token);

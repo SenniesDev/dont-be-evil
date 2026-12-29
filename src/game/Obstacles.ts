@@ -26,7 +26,12 @@ export async function placeModel(scene: Scene, path: string, x:number , z:number
     t.location = vec3.fromValues(x, lift, z);
     computeTransforms(scene);
 
-    return computeAABB(entities)
+    const box = computeAABB(entities);
+    for (const e of entities) {
+        const tr = e.getComponent(Transform);
+        if (tr) tr.isStatic = true;
+    }
+    return box;
 }
 
 //Ovira: dino se vanjo zaleti in se odrine

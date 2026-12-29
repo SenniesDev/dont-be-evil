@@ -31,6 +31,9 @@ export class Transform implements Component {
 
     uniformBuffer: GPUBuffer | null = null;
 
+    isStatic = false; // never moves after loading
+    uploaded = false; // already sent to the GPU
+
     constructor(transformType: TransformType) {
         this._location = vec3.fromValues(0, 0, 0);
         this._rotation = quat.fromValues(0, 0, 0, 1);

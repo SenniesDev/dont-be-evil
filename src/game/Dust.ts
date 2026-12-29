@@ -5,8 +5,8 @@ import { loadModel } from "./loadGlb.ts";
 import { getGroundHeight } from "./Terrain.ts";
 import { getPlayerPosition, getPlayerYaw, isPlayerOnGround } from "./Player.ts";
 
-const MAX_PARTICLES = 30; // stevilo delcev
-const SPAWN_RATE = 25; // delci na sekundo ko se premika 
+const MAX_PARTICLES = 25; // stevilo delcev
+const SPAWN_RATE = 25; // delci na sekundo ko se premika
 const LIFE = 0.3;  // zivljenje delca v sekundah
 const SIZE = 0.1; // zacetna velikost
 const GRAVITY = 4; // teza da gre gor oz da leti 

@@ -11,6 +11,8 @@ let timeUp = false;
 let running = true;
 let maxFPS = 0;
 let minFPS = 100000;
+let lastTimeText = "";
+let fpsUpdateIn = 0;
 
 export function updateTimer(dt: number) {
     
@@ -28,7 +30,11 @@ export function updateTimer(dt: number) {
         minFPS = fps;
         fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`
     }
-    fpsElement.textContent = `FPS: ${Math.round(fps)}`
+    fpsUpdateIn -= dt;
+    if (fpsUpdateIn <= 0) {
+        fpsElement.textContent = `FPS: ${Math.round(fps)}`;
+        fpsUpdateIn = 0.25;
+    }
 
     if(remaining <= 0){
         remaining = 0;
@@ -37,8 +43,10 @@ export function updateTimer(dt: number) {
         console.log("ČAS JE POTEKEL!");
     }
 
-    if(timerElement){
-        timerElement.textContent = `Čas: ${formatTime(remaining)}`;
+    const text = `Čas: ${formatTime(remaining)}`;
+    if(timerElement && text !== lastTimeText){
+        timerElement.textContent = text;
+        lastTimeText = text;
     }
 }
 

@@ -30,12 +30,12 @@ export function _writeCameraBuffer(state: RenderState, entity: Entity) {
 
 export function _writeTransformBuffer(state: RenderState, entity: Entity) {
     const transform = entity.getComponent(Transform);
-    if (!transform) {
-        return;
-    }
+    if (!transform) return;
+    if (transform.isStatic && transform.uploaded) return;
 
     if (transform.uniformBuffer) {
         state.device.queue.writeBuffer(transform.uniformBuffer, 0, transform.worldMatrix);
+        transform.uploaded = true;
     } else {
         console.warn("Transform buffer was not initialized! Ignoring...");
     }

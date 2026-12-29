@@ -18,7 +18,7 @@ const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
-const MAX_SLOPE_DEG = 45; // najbolj strmo kar lahko prehodi
+const MAX_SLOPE_DEG = 65; // najbolj strmo kar lahko prehodi
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
 const PROBE = 0.5 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
@@ -156,12 +156,13 @@ export function isPlayerOnGround() {
 }
 
 // AABB igralca škatla okoli njegove kapsule
+const playerBox: AABB = { min: vec3.create(), max: vec3.create() }; // Reusing bounding box - less lagspikes
+
 export function getPlayerAABB(): AABB {
     const p = playerTransform.location;
-    return {
-        min: vec3.fromValues(p[0] - PLAYER_RADIUS, p[1],                 p[2] - PLAYER_RADIUS),
-        max: vec3.fromValues(p[0] + PLAYER_RADIUS, p[1] + PLAYER_HEIGHT, p[2] + PLAYER_RADIUS),
-    };
+    vec3.set(playerBox.min, p[0] - PLAYER_RADIUS, p[1], p[2] - PLAYER_RADIUS);
+    vec3.set(playerBox.max, p[0] + PLAYER_RADIUS, p[1] + PLAYER_HEIGHT, p[2] + PLAYER_RADIUS);
+    return playerBox;
 }
 
 // Z novo igro - dino nazaj na začetek

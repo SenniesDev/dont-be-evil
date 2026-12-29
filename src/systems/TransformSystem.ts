@@ -10,7 +10,7 @@ function _computeTransformForEntity(entity: Entity, alreadyComputed: Set<Entity>
     }
 
     const transform = entity.getComponent(Transform);
-    if (!transform) {
+    if (!transform || transform.isStatic) {
         alreadyComputed.add(entity);
         return;
     }
