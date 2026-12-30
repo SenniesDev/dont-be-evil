@@ -62,7 +62,7 @@ export async function createCube() {
  */
 export async function createTempTexture(color?: vec4) {
     const raw = new Uint8ClampedArray(4);
-    const col = color ?? vec4.fromValues(1, 0, 0, 1);
+    const col = color ?? vec4.fromValues(1, 1, 1, 1);
     raw[0] = col[0] * 255;
     raw[1] = col[1] * 255;
     raw[2] = col[2] * 255;

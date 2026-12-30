@@ -48,8 +48,8 @@ struct MaterialData {
 
 // ------ sonce ------- /// 
 const LIGHT_DIR   = vec3f(0.2, -1.0 , 0.3);// smer
-const LIGHT_COLOR = vec3f(1.4, 1.3, 1.15);// barve 
-const AMBIENT     = vec3f(0.45, 0.45, 0.5); // light in shadows
+const LIGHT_COLOR = vec3f(1.3, 1.3, 1.3);// barve 
+const AMBIENT     = vec3f(0.3, 0.3, 0.3); // light in shadows
 
 // ------ material phong ------ // 
 const KD = 1.0; // diffuse strength
@@ -128,7 +128,7 @@ fn fragment(input: VertexOutput) -> @location(0) vec4f {
     let hdr = c * (1.0 - material.emissive.a) + glow;
     let screen = pow(aces(EXPOSURE * hdr), vec3f(1.0/2.2));
 
-    let SKY = vec3f(0.80, 0.88, 0.95);                        // same as clearValue
+    let SKY = vec3f(0.75, 0.75, 0.75);                        // same as clearValue
     let dist = length(input.toCamera);                        // distance from camera
     let haze = clamp((dist - 30.0) / 150.0, 0.0, 0.7);        // 0 near, up to 70 % far away                  // gamma first
     return vec4f(mix(screen, SKY, haze), tex.a);              // blend toward the sky

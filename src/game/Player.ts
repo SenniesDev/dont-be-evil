@@ -10,6 +10,7 @@ import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
 import { Mesh } from "../components/Mesh.ts";
 import { animateMorph } from "../components/MorphAnimation.ts"
+import { BasicMaterial } from "../data/Material.ts";
 
 // ------ Nastavitve ------ //
 
@@ -18,9 +19,9 @@ const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
-const MAX_SLOPE_DEG = 65; // najbolj strmo kar lahko prehodi
+const MAX_SLOPE_DEG = 50 // najbolj strmo kar lahko prehodi
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
-const PROBE = 0.5 // koliko naprej merimo 
+const PROBE = 0.2 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
 export const PLAYER_SPAWN = [0, 0, 0];
@@ -35,15 +36,29 @@ let onGround = true;
 let animated: Entity | undefined;
 
 // Naloži možička in ga postavi na začetek
-export function loadPlayer(s: Scene, entities: Entity[]) {
+export async function loadPlayer(s: Scene, entities: Entity[]) {
     scene = s;
     player = entities.find(e => !e.parent && e.name?.startsWith(PLAYER_NAME))!;
-    animated = entities.find(e => isPartOf(e, PLAYER_NAME) && e.getComponent(Mesh)?.morphAnimation);
+    const mesh = player.getComponent(Mesh)!;
+
+    // texture missing from the map file
+    const blob = await fetch("data/textures/dino-reference.png").then(r => r.blob());
+    const texture = await createImageBitmap(blob, { colorSpaceConversion: "none" });
+    for (const prim of mesh.getPrimitivesByMaterial(BasicMaterial) ?? []) {
+        (prim.material as BasicMaterial).baseTexture = texture;
+    }
+
+    // walk animation missing from the map file
+    if (!mesh.morphAnimation) {
+        const weights = [0, 0.618, 0.956, 1, 1, 1, 1, 0.382, 0.044, 0, 0, 0, 0];
+        mesh.morphAnimation = { times: weights.map((_, i) => i / 24), weights };
+    }
+    animated = player;
 
     playerTransform = player.getComponent(Transform)!;
-    let [x, y, z] = PLAYER_SPAWN;
+    const [x, y, z] = PLAYER_SPAWN;
     playerTransform.location = vec3.fromValues(x, y, z);
-    playerTransform.scale = vec3.fromValues(1,1,1);
+    playerTransform.scale = vec3.fromValues(1, 1, 1);
 }
 
 
