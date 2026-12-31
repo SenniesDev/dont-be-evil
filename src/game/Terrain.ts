@@ -15,6 +15,7 @@ const MAX_SLOPE_DEG = 60;
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);
 const MAP_SCALE = 1;
 const MAX_SPAWN_DIFF = 8; // for dataTokens
+const STEP_HEIGHT = 1;
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
 let gridMinX = 0; // levi rob mreže
@@ -207,4 +208,32 @@ export function randomSpawnPoint(
         return [x, z];
     }
     return null;
+}
+
+function facesUp([a,b,c]: vec3[]): boolean {
+    return (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0;
+}
+
+export function probeGround(x: number, z: number, feetY: number, height:number) {
+    const limit = feetY + STEP_HEIGHT;
+    let floor = 0;
+    let above = Infinity;
+    let aboveIsTop = false;
+
+    for (const i of trianglesAt(x,z)) {
+        const tri = terrainTris[i];
+        const y = heightInTriangle(tri, x, z);
+        if (y === null) continue;
+
+        if (y <= limit) {
+            if (facesUp(tri) && y > floor) floor = y;
+        } else if (y < above) {
+            above = y;
+            aboveIsTop = facesUp(tri);
+        }
+    }
+
+    // top face above means dino is inside a rock, underside means an overhang
+    const blocked = above !== Infinity && (aboveIsTop || above - floor < height);
+    return { floor, ceiling: above, blocked };
 }

@@ -4,7 +4,7 @@ import type { Entity } from "../Entity.ts";
 import { Transform } from "../components/Transform.ts";
 import { isKeyDown } from "../systems/InputSystem.ts";
 import { loadModel } from "./loadGlb.ts";
-import { getGroundHeight, isOnTerrain, isPartOf, PLAYER_NAME } from "./Terrain.ts";
+import { getGroundHeight, isOnTerrain, isPartOf, probeGround, PLAYER_NAME } from "./Terrain.ts";
 import type { AABB } from "./Collisions.ts";
 import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
@@ -18,11 +18,13 @@ const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
-const MAX_SLOPE_DEG = 65; // najbolj strmo kar lahko prehodi
+const MAX_SLOPE_DEG = 45; // najbolj strmo kar lahko prehodi
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
 const PROBE = 0.5 // koliko naprej merimo 
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
+const MAX_MOVE = 0.4;          // largest horizontal move per sub-step
+const LEDGE_HEIGHT = 1;        // a bigger drop than this makes him fall (same as STEP_HEIGHT)
 export const PLAYER_SPAWN = [0, 0, 0];
 
 // ------ Stanje igralca (samo za to datoteko) ------ //
@@ -41,13 +43,20 @@ export function loadPlayer(s: Scene, entities: Entity[]) {
     animated = entities.find(e => isPartOf(e, PLAYER_NAME) && e.getComponent(Mesh)?.morphAnimation);
 
     playerTransform = player.getComponent(Transform)!;
-    let [x, y, z] = PLAYER_SPAWN;
-    playerTransform.location = vec3.fromValues(x, y, z);
+    const [x, , z] = PLAYER_SPAWN;
+    playerTransform.location = vec3.fromValues(x, getGroundHeight(x, z), z);
     playerTransform.scale = vec3.fromValues(1,1,1);
 }
 
 
-function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolean {
+// Height of the ground near the player's feet (ignores overhangs above him)
+function floorAt(x: number, z: number, feetY: number): number {
+    // look a bit higher than the feet, so that steep slopes are still measured
+    return probeGround(x, z, feetY + 1, PLAYER_HEIGHT).floor;
+}
+
+/*
+function tooSteep(fromX: number, fromZ: number, toX: number, toZ: number, feetY: number): boolean {
     const dx = toX - fromX;
     const dz = toZ - fromZ;
     const dist = Math.hypot(dx, dz);
@@ -56,15 +65,31 @@ function tooSteep(fromX: number, fromZ: number, toX: number, toZ:number): boolea
     const aheadX = fromX + (dx / dist) * PROBE;
     const aheadZ = fromZ + (dz / dist) * PROBE;
 
-    const rise = getGroundHeight(aheadX, aheadZ) - getGroundHeight(fromX,fromZ)
+    const rise = floorAt(aheadX, aheadZ, feetY) - floorAt(fromX, fromZ, feetY);
     return rise/PROBE > MAX_SLOPE;
 }
+ */
 
 // helper function for calculating steepness
-export function isSteepAt(x: number, z: number, slope: number): boolean {
-    const gx = (getGroundHeight(x + PROBE, z) - getGroundHeight(x - PROBE, z)) / (2 * PROBE);
-    const gz = (getGroundHeight(x, z + PROBE) - getGroundHeight(x, z - PROBE)) / (2 * PROBE);
+// without feetY it uses the highest surface (used for spawning)
+export function isSteepAt(x: number, z: number, slope: number, feetY?: number): boolean {
+    const h = (px: number, pz: number) =>
+        feetY === undefined ? getGroundHeight(px, pz) : floorAt(px, pz, feetY);
+    const gx = (h(x + PROBE, z) - h(x - PROBE, z)) / (2 * PROBE);
+    const gz = (h(x, z + PROBE) - h(x, z - PROBE)) / (2 * PROBE);
     return Math.hypot(gx, gz) > slope;
+}
+
+// Can the player move horizontally from (x, z) to (toX, toZ)?
+function canMove(x: number, z: number, toX: number, toZ: number, feetY: number): boolean {
+    if(!isOnTerrain(toX, toZ)) return false;
+
+    const target = probeGround(toX, toZ, feetY, PLAYER_HEIGHT);
+    if(target.blocked) return false;                    // rock, or not enough headroom
+    if(!onGround && target.floor <= feetY) return true; // jumping above the ground
+
+    const uphill = floorAt(toX, toZ, feetY) > floorAt(x, z, feetY) + 0.001;
+    return !(uphill && isSteepAt(toX, toZ, MAX_SLOPE, feetY));
 }
 
 // Pokliče se vsako sličico: miška, gibanje, skok, animacija
@@ -78,63 +103,81 @@ export function updatePlayer(dt: number) {
     const moveSpeed = isRunning ? RUN_SPEED : WALK_SPEED;
 
     //-------- always forward in the direction he is facin ------//
-    const forward = vec3.fromValues(Math.sin(yaw), 0, Math.cos(yaw));
-    const step = moveSpeed * dt;
-    const loc = playerTransform.location
+    const forwardX = Math.sin(yaw);
+    const forwardZ = Math.cos(yaw);
 
-    let newX = loc[0] + forward[0] * step;
-    let newZ = loc[2] + forward[2] * step;
+    let [x, y, z] = playerTransform.location;
 
-    //------ X in z preverimo posebej , da drsi ob robu, namesto da se zatakne 
-    if(!isOnTerrain(newX, loc[2])) newX = loc[0];
-    if(!isOnTerrain(newX, newZ)) newZ = loc[2];
-
-    //----- toSteep
-    const nextY = loc[1] + (velocityY - GRAVITY * dt) * dt;
-    const hitsGround = onGround || getGroundHeight(newX, newZ) > nextY;
-    if (hitsGround && tooSteep(loc[0], loc[2], newX, newZ)) {
-        newX = loc[0];
-        newZ = loc[2];
-    }
-
-    playerTransform.location = vec3.fromValues(newX, loc[1], newZ);
-
-        // --- trki z ovirami: AABB proti AABB, odziv = razmik ---
-    for (const box of getObstacles()) {
-        const me = getPlayerAABB();
-        if (aabbVsAabb(me, box)) {
-            const [pushX, pushZ] = pushOutXZ(me, box);// se se ne uporablja 
-            const l = playerTransform.location;
-            playerTransform.location = vec3.fromValues(l[0] + pushX, l[1], l[2] + pushZ);
-        }
-    }
-
-
-
-    const loc2 = playerTransform.location;
-
-    // --- skakanje in višina tal ---
-    if (isKeyDown("Space") && onGround && !isSteepAt(loc2[0], loc2[2], MAX_SLOPE)) {
+    // --- jump ---
+    if (isKeyDown("Space") && onGround && !isSteepAt(x, z, MAX_SLOPE, y)) {
         velocityY = JUMP_SPEED;
         onGround = false;
     }
 
-    const groundY = getGroundHeight(loc2[0], loc2[2]);
+    // Move in small sub-steps, so a slow frame can't skip through rocks or slopes
+    const distance = moveSpeed * dt;
+    const steps = Math.max(1, Math.ceil(distance / MAX_MOVE));
+    const stepDt = dt / steps;
+    const stepLength = distance / steps;
 
-    if (onGround) {
-        //hoja noge vedno na površini dun
-        playerTransform.location = vec3.fromValues(loc2[0], groundY, loc2[2]);
-    } else {
-        // v zraku gravitacija in pristanek, ko doseže tla
-        velocityY -= GRAVITY * dt;
-        let y = loc[1] + velocityY * dt;
-        if (y <= groundY) {
-            y = groundY;
-            velocityY = 0;
-            onGround = true;
+    for (let i = 0; i < steps; i++) {
+        //----- horizontal: try the full move, then only X or only Z (slide along edges)
+        const newX = x + forwardX * stepLength;
+        const newZ = z + forwardZ * stepLength;
+
+        if (canMove(x, z, newX, newZ, y)) {
+            x = newX;
+            z = newZ;
+        } else if (canMove(x, z, newX, z, y)) {
+            x = newX;
+        } else if (canMove(x, z, x, newZ, y)) {
+            z = newZ;
         }
-        playerTransform.location = vec3.fromValues(loc2[0], y, loc2[2]);
+
+        // --- trki z ovirami: AABB proti AABB, odziv = razmik ---
+        playerTransform.location = vec3.fromValues(x, y, z);
+        for (const box of getObstacles()) {
+            const me = getPlayerAABB();
+            if (aabbVsAabb(me, box)) {
+                const [pushX, pushZ] = pushOutXZ(me, box);
+                x += pushX;
+                z += pushZ;
+                playerTransform.location = vec3.fromValues(x, y, z);
+            }
+        }
+
+        // --- vertical ---
+        const { floor, ceiling } = probeGround(x, z, y, PLAYER_HEIGHT);
+
+        // walked off a ledge
+        if (onGround && y - floor > LEDGE_HEIGHT) {
+            onGround = false;
+            velocityY = 0;
+        }
+
+        if (onGround) {
+            //hoja noge vedno na površini
+            y = floor;
+        } else {
+            // v zraku gravitacija in pristanek, ko doseže tla
+            velocityY -= GRAVITY * stepDt;
+            y += velocityY * stepDt;
+
+            // bumped his head
+            if (y + PLAYER_HEIGHT > ceiling) {
+                y = ceiling - PLAYER_HEIGHT;
+                velocityY = Math.min(velocityY, 0);
+            }
+
+            if (y <= floor) {
+                y = floor;
+                velocityY = 0;
+                onGround = true;
+            }
+        }
     }
+
+    playerTransform.location = vec3.fromValues(x, y, z);
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 
     // Animation
@@ -169,6 +212,7 @@ export function resetPlayer() {
     yaw = 0;
     velocityY = 0;
     onGround = true;
-    playerTransform.location = vec3.fromValues(0, getGroundHeight(0, 0), 0);
+    const [x, , z] = PLAYER_SPAWN;
+    playerTransform.location = vec3.fromValues(x, getGroundHeight(x, z), z);
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 }
