@@ -10,6 +10,7 @@ import { aabbVsAabb, pushOutXZ } from "./Collisions.ts";
 import { getObstacles } from "./Obstacles.ts";
 import { Mesh } from "../components/Mesh.ts";
 import { animateMorph } from "../components/MorphAnimation.ts"
+import { BasicMaterial } from "../data/Material.ts";
 
 // ------ Nastavitve ------ //
 
@@ -18,9 +19,9 @@ const TURN_SPEED = 2.5;
 const RUN_SPEED = 35;
 const JUMP_SPEED = 25;          // hitrost skoka gor
 const GRAVITY = 50;            // kako hitro pade nazaj dol
-const MAX_SLOPE_DEG = 45; // najbolj strmo kar lahko prehodi
+const MAX_SLOPE_DEG = 50; // najbolj strmo kar lahko prehodi
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);// tooSteep
-const PROBE = 0.5 // koliko naprej merimo 
+const PROBE = 0.2 // koliko naprej merimo
 const PLAYER_RADIUS = 0.9;
 const PLAYER_HEIGHT = 2.5;
 const MAX_MOVE = 0.4;          // largest horizontal move per sub-step

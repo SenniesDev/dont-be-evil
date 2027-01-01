@@ -24,15 +24,15 @@ export function updateTimer(dt: number) {
     let fps = 1 / dt
     if(maxFPS < fps) {
         maxFPS = fps;
-        fpsHighElement.textContent = `High: ${Math.round(maxFPS)}`;
+        if(fpsHighElement) fpsHighElement.textContent = `High: ${Math.round(maxFPS)}`;
     }
     if(minFPS > fps) {
         minFPS = fps;
-        fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`
+        if(fpsLowElement) fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`
     }
     fpsUpdateIn -= dt;
     if (fpsUpdateIn <= 0) {
-        fpsElement.textContent = `FPS: ${Math.round(fps)}`;
+        if(fpsElement) fpsElement.textContent = `FPS: ${Math.round(fps)}`;
         fpsUpdateIn = 0.25;
     }
 

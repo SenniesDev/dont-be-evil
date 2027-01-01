@@ -151,7 +151,7 @@ function update(timestamp: number) {
         return;
     }
 
-    const dt = Math.min((timestamp - lastTime) / 1000);
+    const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
     lastTime = timestamp;
 
 
