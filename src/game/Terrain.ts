@@ -14,7 +14,7 @@ const terrainTris: vec3[][] = [];      // trikotniki dun v svetovnih koordinatah
 const MAX_SLOPE_DEG = 60;
 const MAX_SLOPE= Math.tan(MAX_SLOPE_DEG * Math.PI / 180);
 const MAP_SCALE = 1;
-const MAX_SPAWN_DIFF = 8; // for dataTokens
+const MAX_SPAWN_DIFF = 5; // for dataTokens
 const STEP_HEIGHT = 1;
 
 const CELL_SIZE = 10; // velikost celice - tipična velikost trikotnika 
@@ -28,6 +28,13 @@ export const PLAYER_NAME = "dino";
 export const CACTUS_NAME = "SM_Cactus";
 export const ROCK_NAME = "SM_ENV_rock_snow"; // large rocks, terrain related
 export const STONE_NAME = "SM_ENV_stone_snow"; // small stones
+export const COMPUTER_NAME = "Computer"; // computer, used for detection
+let COMPUTER_LOCATION: vec3[] = [];
+
+//
+export function getComputerPosition() {
+    return COMPUTER_LOCATION;
+}
 
 // function that checks, if it or any of its parents have
 export function isPartOf(e: Entity | null, name: string): boolean {
@@ -43,7 +50,7 @@ export async function loadTerrain(scene: Scene) {
     for (const e of entities) {
         // Skip over player
         if (isPartOf(e, PLAYER_NAME)) {
-            console.log
+            scene.removeEntity(e);
             continue;
         }
 
@@ -51,6 +58,12 @@ export async function loadTerrain(scene: Scene) {
         const t = e.getComponent(Transform)!;
         t.location = vec3.scale(vec3.create(), t.location, MAP_SCALE);
         t.scale = vec3.scale(vec3.create(), t.scale, MAP_SCALE);
+
+        // Set computer location
+        if (isPartOf(e, COMPUTER_NAME)) {
+            COMPUTER_LOCATION = t.location;
+            console.log("Computer location found @ ", COMPUTER_LOCATION)
+        }
     }
     computeTransforms(scene);
 

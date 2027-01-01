@@ -37,10 +37,12 @@ let onGround = true;
 let animated: Entity | undefined;
 
 // Naloži možička in ga postavi na začetek
-export function loadPlayer(s: Scene, entities: Entity[]) {
+export async function loadPlayer(s: Scene, mapEntities: Entity[]) {
     scene = s;
-    player = entities.find(e => !e.parent && e.name?.startsWith(PLAYER_NAME))!;
-    animated = entities.find(e => isPartOf(e, PLAYER_NAME) && e.getComponent(Mesh)?.morphAnimation);
+
+    const { root, entities } = await loadModel("data/01-Dino.gltf", scene);
+    player = root;
+    animated = entities.find(e => e.getComponent(Mesh)?.morphAnimation);
 
     playerTransform = player.getComponent(Transform)!;
     const [x, , z] = PLAYER_SPAWN;
@@ -180,6 +182,9 @@ export function updatePlayer(dt: number) {
     playerTransform.location = vec3.fromValues(x, y, z);
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 
+    if (Math.random() < 0.02) {
+        console.log("animated:", animated?.name, "onGround:", onGround);
+    }
     // Animation
     if(animated && onGround) animateMorph(animated, isRunning ? dt * 1.4 : dt) // running speed affects animation speed
 }

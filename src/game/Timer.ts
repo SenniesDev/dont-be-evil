@@ -10,7 +10,7 @@ let remaining = TIME_LIMIT;
 let timeUp = false;
 let running = true;
 let maxFPS = 0;
-let minFPS = 100000;
+let minFPS = Infinity;
 let lastTimeText = "";
 let fpsUpdateIn = 0;
 

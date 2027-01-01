@@ -180,6 +180,25 @@
     margin-top: 24px;
     padding: 12px 40px;
 }
+
+#warning {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%); /* center the entirety */
+    width: max-content;
+    max-width: 90vw;
+    padding: 8px 12px;
+    display: none;
+    font: 20px monospace;
+    text-align: center;
+    white-space: pre-line; /* for /n */
+    color: red;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
 #popup {
     position: fixed;
     inset: 0;
