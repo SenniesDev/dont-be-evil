@@ -182,9 +182,6 @@ export function updatePlayer(dt: number) {
     playerTransform.location = vec3.fromValues(x, y, z);
     playerTransform.rotation = quat.setAxisAngle(quat.create(), [0, 1, 0], yaw);
 
-    if (Math.random() < 0.02) {
-        console.log("animated:", animated?.name, "onGround:", onGround);
-    }
     // Animation
     if(animated && onGround) animateMorph(animated, isRunning ? dt * 1.4 : dt) // running speed affects animation speed
 }

@@ -51,6 +51,7 @@ export function updatePopups(dt: number) {
                 warningColorTimer = 0;
                 warningUpdateTimer = 0;
                 locked = true;
+                warningElement.style.font = "18px monospace";
                 warningElement.textContent = "User is losing focus, consult the computer for help";
                 warningElement.style.display = "flex";
                 warningSetoff = true;
@@ -66,15 +67,18 @@ export function updatePopups(dt: number) {
                 warningUpdateTimer = 0;
                 switch(warningPhase) {
                     case 1: {
+                        warningElement.style.font = "20px monospace";
                         warningElement.textContent = "! User is growing frustrated !\n! Please keep them on the site !";
                         break;
                     }
                     case 2: {
+                        warningElement.style.font = "22px monospace";
                         warningElement.textContent = "!! USER IS HOVERING THE X BUTTON !! \n!! GET TO THE COMPUTER NOW !!";
                         break;
                     }
                     case 3: {
-                        warningElement.textContent = "!!! YOUR ENTIRE BLOODLINE WILL BE PAYING FOR OUR LEGAL FEES !!!"
+                        warningElement.style.font = "28px monospace";
+                        warningElement.textContent = "!!! YOUR ENTIRE BLOODLINE WILL BE PAYING FOR OUR LEGAL FEES !!!";
                         break;
                     }
                     case 4: {
@@ -111,7 +115,6 @@ function triggerPopup() {
     let [x, , z] = getPlayerPosition();
     let [cx, , cz] = getComputerPosition();
     let dist = Math.hypot(x - cx, z - cz);
-    //console.log(dist);
     if (dist <= TRIGGER_DISTANCE) {
         showRandomPopup();
     }

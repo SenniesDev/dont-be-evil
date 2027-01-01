@@ -190,7 +190,7 @@
     max-width: 90vw;
     padding: 8px 12px;
     display: none;
-    font: 20px monospace;
+    font: 18px monospace;
     text-align: center;
     white-space: pre-line; /* for /n */
     color: red;

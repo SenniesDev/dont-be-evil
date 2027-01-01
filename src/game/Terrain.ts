@@ -31,7 +31,7 @@ export const STONE_NAME = "SM_ENV_stone_snow"; // small stones
 export const COMPUTER_NAME = "Computer"; // computer, used for detection
 let COMPUTER_LOCATION: vec3[] = [];
 
-//
+// Get computer position, temp workaround
 export function getComputerPosition() {
     return COMPUTER_LOCATION;
 }
