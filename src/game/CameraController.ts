@@ -2,7 +2,7 @@ import { vec3 } from "gl-matrix";
 import type { Scene } from "../Scene.ts";
 import { Camera } from "../components/Camera.ts";
 import { Transform, TransformType } from "../components/Transform.ts";
-import { getGroundHeight } from "./Terrain.ts";
+import {getGroundHeight, probeGround} from "./Terrain.ts";
 import { getPlayerPosition, getPlayerYaw } from "./Player.ts";
 
 //Kamera tretje osebe. Kamera vedno stoji za dinom
@@ -11,7 +11,9 @@ import { getPlayerPosition, getPlayerYaw } from "./Player.ts";
 const CAM_DISTANCE = 7;            // razdalja kamere od tarče/igralca
 const CHEST_HEIGHT = 2;            // kamera gleda v prsi, ne v noge
 const MIN_ABOVE_GROUND = 0.5;      // kamera mora biti saj 0.5 nad dunom
-
+const COLLISION_STEPS = 24;
+const MIN_ZOOM = 0.15; // min distance from player
+const ZOOM_OUT_SPEED = 5; // camera zoom out speed
 
 // ------ Stanje kamere ------ //
 let cameraTransform: Transform;
@@ -22,6 +24,15 @@ const LOOK_SPEED = 15 // kako hitro pogleda v tocko
 
 let camPos: vec3 | null = null
 let lookPos: vec3 | null = null
+let zoom = 1; // 1 = full distance, smaller = closer to player
+const sample = vec3.create();
+const viewPos = vec3.create();
+
+// Looks whether camera is inside terrain or ground
+function isSolid(p: vec3): boolean {
+    return probeGround(p[0], p[2], p[1] - MIN_ABOVE_GROUND - 1, 0).blocked
+        || probeGround(p[0], p[2], p[1] - 1, 0).blocked;
+}
 
 // Poišče kamero v sceni in jo nastavi
 export function setupCamera(scene: Scene) {
@@ -65,11 +76,20 @@ export function updateCamera(dt: number) {
     vec3.lerp(camPos, camPos, desired, 1 -Math.exp(-FOLLOW_SPEED * dt));
     vec3.lerp(lookPos, lookPos, target, 1 - Math.exp(-LOOK_SPEED * dt));
 
-    const minY = getGroundHeight(camPos[0], camPos[2]) + MIN_ABOVE_GROUND;
-    if(camPos[1] < minY) camPos[1] = minY
+    // walk from player towards camera, stop before first obstacle
+    let free = 0;
+    for (let k = 1; k <= COLLISION_STEPS; k++) {
+        vec3.lerp(sample, lookPos, camPos, k / COLLISION_STEPS);
+        if (isSolid(sample)) break;
+        free = k / COLLISION_STEPS;
+    }
+    free = Math.max(free, MIN_ZOOM);
 
+    // move in
+    zoom = free < zoom ? free : zoom + (free - zoom) * (1 - Math.exp(-ZOOM_OUT_SPEED * dt));
+    vec3.lerp(viewPos, lookPos, camPos, zoom);
 
-    cameraTransform.location = vec3.clone(camPos); // clone da now vektor
+    cameraTransform.location = vec3.clone(viewPos); // clone da now vektor
     cameraTransform.target = vec3.clone(lookPos);
 }
 
@@ -78,4 +98,5 @@ export function updateCamera(dt: number) {
 export function resetCamera() {
     camPos = null;
     lookPos = null;
+    zoom = 1;
 }

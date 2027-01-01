@@ -10,13 +10,14 @@ import type { AABB } from "./Collisions.ts";
 import { vec4 } from "gl-matrix";
 import { Mesh } from "../components/Mesh.ts";
 import { BasicMaterial } from "../data/Material.ts";
+import {canPickUpTokens} from "./Popups.ts";
 
 
 
 
 const TOKEN_SCALE = 0.3; // velikost tokena 
 const FLOATING = 1.0; // koliko je nad peskom
-const NUM_TOKENS = 100; // koliko tokenov // TEMPORARY NUMBER FOR VISUALIZATION PURPOSES ONLY
+const NUM_TOKENS = 10; // koliko tokenov // TEMPORARY NUMBER FOR VISUALIZATION PURPOSES ONLY
 const MAP_MARGIN = 15;   // odmik od roba       
 const MIN_DIST_PLAYER = 9; // minimalna oddaljenost od spawnaa
 const MIN_DIST_BETWEEN = 15; // min distance between each token
@@ -88,25 +89,26 @@ const tokenBox: AABB = { min: vec3.create(), max: vec3.create() } // Reusing bou
 export function updateTokens() { 
     const player =  getPlayerAABB();
 
-    for(let i = tokens.length - 1; i >= 0 ; i--){
-        const token = tokens[i];
-        const loc = token.getComponent(Transform)!.location;
+    if(canPickUpTokens()) {
+        for (let i = tokens.length - 1; i >= 0; i--) {
+            const token = tokens[i];
+            const loc = token.getComponent(Transform)!.location;
 
-        vec3.set(tokenBox.min, loc[0] - TOKEN_HALF, loc[1] - TOKEN_HALF, loc[2] - TOKEN_HALF);
-        vec3.set(tokenBox.max, loc[0] + TOKEN_HALF, loc[1] + TOKEN_HALF, loc[2] + TOKEN_HALF);
+            vec3.set(tokenBox.min, loc[0] - TOKEN_HALF, loc[1] - TOKEN_HALF, loc[2] - TOKEN_HALF);
+            vec3.set(tokenBox.max, loc[0] + TOKEN_HALF, loc[1] + TOKEN_HALF, loc[2] + TOKEN_HALF);
 
-        if(aabbVsAabb(tokenBox, player)){
-            tokenScene.removeEntity(token);
-            tokens.splice(i, 1);
-            collected++;
-            updateCounter();
+            if (aabbVsAabb(tokenBox, player)) {
+                tokenScene.removeEntity(token);
+                tokens.splice(i, 1);
+                collected++;
+                updateCounter();
 
-            if(collected === total){
-                console.log("VSI TOKENI SO POBRANI")
+                if (collected === total) {
+                    console.log("VSI TOKENI SO POBRANI")
+                }
             }
         }
     }
-  
 }
 
 //obnavlja stevec zetonov

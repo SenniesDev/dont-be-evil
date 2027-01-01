@@ -47,8 +47,8 @@ struct MaterialData {
 @group(3) @binding(0) var<storage, read> jointMatrices: array<mat4x4f>;
 
 // ------ sonce ------- /// 
-const LIGHT_DIR   = vec3f(0.2, -1.0 , 0.3);// smer
-const LIGHT_COLOR = vec3f(1.3, 1.3, 1.3);// barve 
+const LIGHT_DIR   = vec3f(0.2, -1.0 , 0.3); // smer
+const LIGHT_COLOR = vec3f(1.3, 1.3, 1.3); // barve
 const AMBIENT     = vec3f(0.3, 0.3, 0.3); // light in shadows
 
 // ------ material phong ------ // 

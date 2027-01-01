@@ -17,7 +17,7 @@ import { loadTokens, updateTokens, resetTokens, allTokensCollected, getCollected
 import { updateTimer, isTimeUp, resetTimer } from "./game/Timer.ts"
 import { loadCacti, touchingCactus } from "./game/Cactus.ts";
 import { showEndScreen, setupEndScreen, isGameOver } from "./game/EndScreen.ts";
-import { setupPopups, updatePopups, isPopupOpen, resetPopups } from "./game/Popups.ts";
+import {setupPopups, updatePopups, isPopupOpen, resetPopups, isPopupTimeout} from "./game/Popups.ts";
 import { loadDust, updateDust, resetDust } from "./game/Dust.ts";
 
 // ------ Create sample scene ------ //
@@ -170,7 +170,7 @@ function update(timestamp: number) {
 
         if (touchingCactus()) {
             showEndScreen(false, `Zaletel si se v kaktus.\n${score}`);
-        } else if (isTimeUp()) {
+        } else if (isTimeUp() || isPopupTimeout()) {
             showEndScreen(false, `Uporabnik se je odjavil in internet je izginil.\nDobil si tožbo za 425 milijonov evrov.\n${score}`);
         } else if (allTokensCollected()) {
             showEndScreen(true, `Zbral si celoten digitalni profil uporabnika.\nGoogle ti je hvaležen.\n${score}`);

@@ -10,7 +10,7 @@ let remaining = TIME_LIMIT;
 let timeUp = false;
 let running = true;
 let maxFPS = 0;
-let minFPS = 100000;
+let minFPS = Infinity;
 let lastTimeText = "";
 let fpsUpdateIn = 0;
 
@@ -28,7 +28,7 @@ export function updateTimer(dt: number) {
     }
     if(minFPS > fps) {
         minFPS = fps;
-        if (fpsLowElement) fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`;
+        if (fpsLowElement) fpsLowElement.textContent = `Low: ${Math.round(minFPS)}`
     }
     fpsUpdateIn -= dt;
     if (fpsUpdateIn <= 0) {
